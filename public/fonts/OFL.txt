@@ -1,0 +1,9 @@
+The bundled typefaces — Cinzel (Natanael Gama), Marcellus (Brian J. Bonislawsky)
+and Rajdhani (Indian Type Foundry) — are licensed under the SIL Open Font
+License, Version 1.1. They are redistributed here under its terms.
+
+Full licence text: https://openfontlicense.org
+
+They are served from this repository rather than from a font CDN so the game
+keeps its typography offline, which is what the mobile build depends on, and so
+that opening the page does not announce itself to a third party.

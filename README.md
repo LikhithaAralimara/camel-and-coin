@@ -1,12 +1,10 @@
 # Camel & Coin
 
-**▶ Play it: https://camel-and-coin.onrender.com**
+**▶ Play it: https://likhithaaralimara.github.io/camel-and-coin/**
 
-Everything lives on that one service — the page, the bots and the online rooms.
-There is also a static mirror at
-[likhithaaralimara.github.io/camel-and-coin](https://likhithaaralimara.github.io/camel-and-coin/)
-which loads instantly and never sleeps; it points at the same room server, so
-both URLs are the same game.
+A static page on GitHub Pages, with no server behind it. Bots run in your tab,
+and online rooms run peer-to-peer: the host's browser holds the room and a friend
+connects straight to it. It never sleeps and costs nothing to keep up.
 
 A two-player Rajasthani trading card game, played in a browser — against a bot,
 or against a friend in a private room. Full rules, original artwork, heavy
@@ -44,7 +42,12 @@ they left off — or you can hand their seat to a bot and play on.
 
 ### The invite link and who can reach it
 
-The server binds to `0.0.0.0`, so the lobby shows a **LAN link** (e.g.
+**On the hosted page** the invite link works from any network: the guest's
+browser connects directly to the host's over WebRTC. The room lives in the
+host's tab, so the host should keep it open (the page warns before closing it).
+A guest who drops reconnects for about half a minute before giving up.
+
+**Running `server.js` yourself**, the server binds to `0.0.0.0`, so the lobby shows a **LAN link** (e.g.
 `http://192.168.0.101:3000/?room=ABCD`). That works for anyone on the same Wi-Fi.
 
 It will **not** work for someone on another network — a `localhost` or `192.168.x.x`
@@ -164,91 +167,65 @@ src/engine.js          pure game logic: (state, action) -> { state, events[] }
 src/bot.js             opponent AI — public information only
 src/rooms.js           rooms, invites, reconnects, bot turn scheduling
 src/session.js         the wire protocol, shared by the server and the browser
-public/js/net.js       transport: local in-page server, or a remote socket
+public/js/net.js       transport: in-page, peer-to-peer (WebRTC), or a remote socket
 public/                index.html, styles.css, js/{cards,anim,game,main}.js
 test/invariants.js     fuzz harness + rule fixtures
 ```
 
-### One protocol, two transports
+### One protocol, three transports
 
 `src/session.js` holds every `room:*` and `game:*` handler. The server binds them
 to a socket.io connection. The browser binds the *same* handlers to an in-page
 transport, with the same `RoomManager` and the same bot, so a game against a bot
 runs entirely in the tab and needs no backend at all. `public/js/net.js` picks:
 
-| You click | Transport | Needs a server |
+| You click | Build has a room server | Build has none (GitHub Pages) |
 |---|---|---|
-| Play a bot | local, in-page | no |
-| Host / Join a room | socket.io | yes |
+| Play a bot | local, in-page | local, in-page |
+| Host / Join a room | socket.io to the server | p2p: the host's tab is the server |
 
-The socket.io client is only fetched when you actually open a room, so a visitor
-who only plays bots never makes a network request.
+**Peer-to-peer rooms.** The host's tab runs a `RoomManager` and gives each guest its
+own `createSession`, behind a small socket.io-shaped `io` that routes
+`io.to(code | socketId)` to the host itself or over a WebRTC data channel. The
+room code doubles as the host's id on PeerJS's free public broker
+(`camelcoin-v1-<CODE>`), which only introduces the two browsers; game traffic
+goes directly between them. A code already held on the broker is rerolled.
+
+Since the host's tab is the server, the host's browser technically holds the
+hidden state (the opponent's hand, the deck order), which is fine for games among
+friends. Very strict networks (some corporate or campus Wi-Fi) can block a direct
+connection; that would need a TURN relay in `iceServers`.
+
+The socket.io client and PeerJS are only fetched when you actually open a room,
+so a visitor who only plays bots never makes a network request.
 
 ---
 
 ## Deploying
 
-The game is two deployable things, and you can take either or both.
+**GitHub Pages (what's running now).** `.github/workflows/pages.yml` runs the rule
+suite, builds, and publishes `public/` on every push to `main`. With no
+`ROOM_SERVER_URL` set, rooms go peer-to-peer, so this one static deploy is the
+whole game. Asset paths are relative and invite links keep the directory, so the
+same build works at a domain root or under a project subpath. `vercel.json` is set
+up the same way for `vercel --prod`.
 
-**One service, everything (what's running now).** `render.yaml` deploys this repo
-as a single web service: it serves the page *and* the rooms. Online play needs a
-long-lived process holding state in memory with real WebSockets, which no
-serverless platform gives you — so the whole game lives together.
-
-Serving the page from the same process has a nice side effect on a free tier
-that sleeps after 15 minutes idle: *loading the site is what wakes it*, so it's
-already warm by the time anyone clicks "Host a room".
-
-```bash
-render services create --name camel-and-coin --type web_service \
-  --repo https://github.com/LikhithaAralimara/camel-and-coin --branch main \
-  --runtime node --region singapore --plan free \
-  --build-command "npm ci && npm run build" --start-command "node server.js" \
-  --health-check-path /api/rules --env-var ROOM_SERVER_URL=same-origin
-```
-
-**Static mirror (bot play).** `.github/workflows/pages.yml` runs the rule suite,
-builds, and publishes `public/` to GitHub Pages on every push to `main`. Asset
-paths are relative and invite links keep the directory, so the same build works
-at a domain root or under a project subpath. `vercel.json` is set up the same way
-for `vercel --prod`.
-
-A static host can serve the entire game against bots, because the engine, the bot
-and the room protocol all run inside the page. Set the `ROOM_SERVER_URL`
-repository variable to the room server's URL and it gets online play too.
-
-To point the static site at the room server, set one variable and redeploy — on
-GitHub Pages that's a repository variable named `ROOM_SERVER_URL` (Settings →
-Secrets and variables → Actions → Variables), on Vercel an environment variable:
-
-```
-ROOM_SERVER_URL = https://<your-room-server>.onrender.com
-```
+**Optional: your own room server.** `server.js` still works for LAN play or
+self-hosting (`npm start`), and `render.yaml` describes it as one web service. To
+send a static build's rooms to such a server instead of peer-to-peer, set
+`ROOM_SERVER_URL` (on Pages, a repository variable under Settings → Secrets and
+variables → Actions → Variables) and redeploy.
 
 `scripts/build.js` bakes it into `public/js/config.js`:
 
 | `ROOM_SERVER_URL` | Result |
 |---|---|
-| unset, running locally | the page's own origin |
-| unset, on Vercel | no room server — the menu says so and offers bot play |
-| set | that URL is used for rooms and invites |
+| unset, running locally | the page's own origin (`server.js`) |
+| unset, on Pages / Vercel / Netlify | no room server, so rooms go peer-to-peer |
+| `same-origin` | this deploy serves its own rooms |
+| a URL | that server is used for rooms |
 
-With no room server configured the Host and Join tabs disable themselves with a
-one-line explanation rather than failing on click, and an invite link opened
-there says plainly that it can't be joined.
-
-Note that free tiers sleep when idle, so the first person to open a room after a
-quiet spell may wait up to a minute; the UI says as much instead of hanging.
-
-**Auto-deploy:** Render pushes deploys from a connected GitHub account. This
-service was created from the public Git URL, so until the repository is connected
-in the Render dashboard (Settings → *Connect GitHub*), deploy a new commit with:
-
-```bash
-render deploys create srv-dav5uch42hec73d3oag0 --confirm
-```
-
-**The server is authoritative.** Clients send actions, never state. Every outbound
+**The room host is authoritative** (the server, or the host's tab). Clients send actions, never state. Every outbound
 payload passes through `serializeFor(state, seat)` and `redactEvents(events, seat)`,
 which are the only paths from the game to a socket. They send the opponent's hand as
 a *count*, the deck as a *count*, and the opponent's bonus tokens as *count + size* —

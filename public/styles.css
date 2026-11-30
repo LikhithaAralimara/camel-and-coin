@@ -1,5 +1,21 @@
+/* ── typefaces ─────────────────────────────────────────────────────────────
+   Served from this repository, not a CDN: the mobile build runs with no
+   network at all, and falling back to Georgia costs this design its spine.
+   SIL Open Font License 1.1 — see fonts/OFL.txt.
+   ───────────────────────────────────────────────────────────────────────── */
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:400 900;font-display:swap;
+  src:url('fonts/cinzel-variable.woff2') format('woff2')}
+@font-face{font-family:'Marcellus';font-style:normal;font-weight:400;font-display:swap;
+  src:url('fonts/marcellus-400.woff2') format('woff2')}
+@font-face{font-family:'Rajdhani';font-style:normal;font-weight:500;font-display:swap;
+  src:url('fonts/rajdhani-500.woff2') format('woff2')}
+@font-face{font-family:'Rajdhani';font-style:normal;font-weight:600;font-display:swap;
+  src:url('fonts/rajdhani-600.woff2') format('woff2')}
+@font-face{font-family:'Rajdhani';font-style:normal;font-weight:700;font-display:swap;
+  src:url('fonts/rajdhani-700.woff2') format('woff2')}
+
 /* ═══════════════════════════════════════════════════════════════════════
-   Jaipur — pink-city palette, ornate panels, and a great deal of motion.
+   Camel & Coin — pink-city palette, ornate panels, and a great deal of motion.
    ═══════════════════════════════════════════════════════════════════════ */
 
 :root{

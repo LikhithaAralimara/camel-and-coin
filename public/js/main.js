@@ -134,11 +134,25 @@
     });
   });
 
-  // Hosting and joining need the always-on room server.
-  async function goOnline() {
+  // Hosting and joining go through the room server when the build has one.
+  // Without one, the host's tab runs the room and the guest connects to it:
+  // `joinCode` says which side of that we are.
+  async function goOnline(joinCode) {
     if (!Net.canPlayOnline) {
-      FX.toast('This deployment plays bots only — no room server is configured.', 'bad');
+      FX.toast('This browser cannot play online — try a recent Chrome, Safari or Firefox.', 'bad');
       return false;
+    }
+    if (Net.onlineMode === 'p2p') {
+      state.code = null;             // never carry a room across a transport switch
+      FX.toast(joinCode ? `Looking for room ${joinCode}…` : 'Opening a room…', '');
+      try {
+        if (joinCode) await Net.useP2PJoin(joinCode);
+        else await Net.useP2PHost();
+        return true;
+      } catch (e) {
+        FX.toast(e.message || 'Could not connect.', 'bad');
+        return false;
+      }
     }
     if (Net.kind === 'remote') return true;
     state.code = null;               // never carry a room across a transport switch
@@ -152,16 +166,30 @@
     }
   }
 
+  const emitAsync = (event, payload) => new Promise((resolve) => socket.emit(event, payload, resolve));
+
   $('#hostRoom').addEventListener('click', async () => {
     saveName(nameValue());
     if (!await goOnline()) return;
-    socket.emit('room:create', {
+    const create = () => emitAsync('room:create', {
       name: nameValue(), vsBot: false, difficulty: state.difficulty, playerId: PLAYER_ID,
-    }, (r) => {
-      if (!r || !r.ok) return FX.toast((r && r.error) || 'Could not open a room.', 'bad');
-      state.code = r.code; state.seat = r.seat;
-      show('lobby');
     });
+    let r = await create();
+    // Peer-to-peer rooms also claim their code on the shared broker; a code
+    // another open room already holds is simply rerolled.
+    for (let tries = 0; r && r.ok && Net.isHosting; tries++) {
+      try {
+        await Net.transport.listen(r.code);
+        break;
+      } catch (e) {
+        if (e.code !== 'taken' || tries >= 3) { Net.drop(); return FX.toast(e.message, 'bad'); }
+        socket.emit('room:leave');
+        r = await create();
+      }
+    }
+    if (!r || !r.ok) return FX.toast((r && r.error) || 'Could not open a room.', 'bad');
+    state.code = r.code; state.seat = r.seat;
+    show('lobby');
   });
 
   $('#codeInput').addEventListener('input', (e) => {
@@ -174,7 +202,7 @@
     const code = $('#codeInput').value.trim().toUpperCase();
     if (code.length !== 4) return FX.toast('A room code is four letters.', 'bad');
     saveName(nameValue());
-    if (!await goOnline()) return;
+    if (!await goOnline(code)) return;
     socket.emit('room:join', { code, name: nameValue(), playerId: PLAYER_ID }, (r) => {
       if (!r || !r.ok) return FX.toast((r && r.error) || 'Could not join.', 'bad');
       state.code = r.code; state.seat = r.seat; state.spectator = !!r.spectator;
@@ -187,22 +215,37 @@
 
   /* ---------------------------------------------------------------- lobby */
   let netInfo = null;
-  if (Net.canPlayOnline) {
+  if (Net.onlineMode === 'remote') {
     fetch((Net.roomServer || '') + '/api/net')
       .then((r) => r.json())
       .then((n) => { netInfo = n; paintInvite(); })
       .catch(() => { /* static host, or the server is asleep — the link still works */ });
   }
 
+  function netNote() {
+    if (Net.isHosting) return 'Your browser is hosting this room — keep this tab open. The link works from any network.';
+    return (netInfo && netInfo.note) || '';
+  }
+
   function paintInvite() {
     if (!state.code) return;
+
+    // A build may declare where invites should point. The mobile app does,
+    // because its own address is a loopback server nobody else can reach.
+    const override = w.INVITE_BASE_URL;
+    if (override) {
+      $('#inviteLink').value = `${override}/?room=${state.code}`;
+      $('#netNote').textContent = netNote();
+      return;
+    }
+
     // Keep the directory: served from a project subpath (GitHub Pages), an
     // origin-only link would drop /camel-and-coin/ and 404 for the invitee.
     const dir = location.pathname.replace(/[^/]*$/, '');
     const base = (netInfo && netInfo.lanUrl && location.hostname === 'localhost')
       ? netInfo.lanUrl : location.origin;
     $('#inviteLink').value = `${base}${dir}?room=${state.code}`;
-    $('#netNote').textContent = (netInfo && netInfo.note) || '';
+    $('#netNote').textContent = netNote();
   }
 
   function renderLobby(lobby) {
@@ -620,8 +663,8 @@
       p.querySelectorAll('button, input').forEach((el) => { el.disabled = true; });
       const note = document.createElement('p');
       note.className = 'hint offline-note';
-      note.textContent = 'Playing other people needs an always-on room server, '
-        + 'which this build is deployed without. Bot play below works fully.';
+      note.textContent = 'Playing other people needs a browser with WebRTC, '
+        + 'which this one lacks. Bot play below works fully.';
       p.prepend(note);
     }
     $$('.tab').forEach((t) => {
@@ -639,8 +682,16 @@
     if (savedName()) setTimeout(doJoin, 350);
     else FX.toast(`You were invited to room ${invited} — enter a name and join.`, 'good');
   } else if (invited) {
-    FX.toast(`Room ${invited} can't be opened here — this build has no room server.`, 'bad');
+    FX.toast(`Room ${invited} can't be opened in this browser.`, 'bad');
   }
+
+  // A hosted room exists only in this tab, so closing it ends the guest's game.
+  w.addEventListener('beforeunload', (e) => {
+    if (Net.isHosting && state.code && Net.transport.guests > 0) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 
   refresh();
 })(window);
