@@ -4,7 +4,7 @@
 
 Also mirrored at [likhithaaralimara.github.io/camel-and-coin](https://likhithaaralimara.github.io/camel-and-coin/).
 
-A static page on GitHub Pages, with no server behind it. Bots run in your tab,
+A static site with no server behind it. Bots run in your tab,
 and online rooms run peer-to-peer: the host's browser holds the room and a friend
 connects straight to it. It never sleeps and costs nothing to keep up.
 
