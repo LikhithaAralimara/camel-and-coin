@@ -1,6 +1,8 @@
 # Camel & Coin
 
-**▶ Play it: https://likhithaaralimara.github.io/camel-and-coin/**
+**▶ Play it: https://camel-and-coin.vercel.app**
+
+Also mirrored at [likhithaaralimara.github.io/camel-and-coin](https://likhithaaralimara.github.io/camel-and-coin/).
 
 A static page on GitHub Pages, with no server behind it. Bots run in your tab,
 and online rooms run peer-to-peer: the host's browser holds the room and a friend

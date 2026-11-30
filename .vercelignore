@@ -1,0 +1,4 @@
+# The web build needs package.json, scripts/, src/ and public/ only.
+app/
+test/
+*.log
