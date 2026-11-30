@@ -314,7 +314,7 @@
     const box = $('#lobbyChat');
     const d = document.createElement('div');
     d.className = 'cline';
-    d.innerHTML = `<b>${esc(ChatFilter.clean(line.name))}</b> ${esc(ChatFilter.clean(line.text))}`;
+    d.innerHTML = `<b>${esc(line.name)}</b> ${esc(ChatFilter.clean(line.text))}`;
     box.appendChild(d);
     box.scrollTop = box.scrollHeight;
   }
@@ -582,8 +582,9 @@
     };
     Portal.gameplayStop();
     // Portals forbid links out to our own domain, so sharing is website-only.
-    $('#btnShare').hidden = Portal.active;
-    $('#btnChallenge').hidden = !vsBot;
+    // A spectator has no result of their own to share.
+    $('#btnShare').hidden = Portal.active || state.spectator;
+    $('#btnChallenge').hidden = !vsBot || state.spectator;
     $('#matchTitle').textContent = ev.draw ? 'A drawn match' : won ? 'The Maharaja favours you' : 'Defeat';
     $('#matchSub').textContent = ev.draw
       ? 'Neither merchant could claim two seals of excellence.'

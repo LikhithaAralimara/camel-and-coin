@@ -14,7 +14,7 @@ traffic.
   - *Challenge a friend* — after a bot match: leaves the bot room, opens a
     peer-to-peer room and lands in the lobby with the invite link.
 - **Link previews** — Open Graph + Twitter tags in `public/index.html`, image at
-  `public/og.png` (1200×630, rendered from `scripts/og.html` with the real card art;
+  `public/og.jpg` (1200×630, rendered from `scripts/og.html` with the real card art;
   re-render command is in that file).
 - **Search** — `public/robots.txt`, `public/sitemap.xml`, canonical → the Vercel URL.
   No "Jaipur" in titles or meta (trademark).

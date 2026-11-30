@@ -30,7 +30,7 @@ execFileSync(process.execPath, [path.join(__dirname, 'build.js')], {
 fs.mkdirSync(DIST, { recursive: true });
 fs.rmSync(ZIP, { force: true });
 // Website-only files have no place in a portal upload.
-execFileSync('zip', ['-qr', ZIP, '.', '-x', 'robots.txt', 'sitemap.xml', 'og.png', '*.DS_Store'],
+execFileSync('zip', ['-qr', ZIP, '.', '-x', 'robots.txt', 'sitemap.xml', 'og.jpg', '*.DS_Store'],
   { cwd: path.join(ROOT, 'public'), stdio: 'inherit' });
 
 console.log(`  ${path.relative(ROOT, ZIP)}  ${(fs.statSync(ZIP).size / 1024).toFixed(0)} kB  (portal: ${PORTAL})`);

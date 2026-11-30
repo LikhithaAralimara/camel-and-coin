@@ -12,7 +12,7 @@ npm run build                # afterwards, to put public/js/config.js back for t
 ```
 
 `scripts/build-portal.js` sets `PORTAL=crazygames`, `ROOM_SERVER_URL=p2p`,
-`SHARE_PATHS=0`, and leaves `robots.txt`, `sitemap.xml` and `og.png` out of the zip.
+`SHARE_PATHS=0`, and leaves `robots.txt`, `sitemap.xml` and `og.jpg` out of the zip.
 
 ## How the game behaves there (`public/js/ads.js` → `window.Portal`)
 

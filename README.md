@@ -169,7 +169,7 @@ server.js              express + socket.io host for online rooms
 scripts/build.js       writes public/js/core-bundle.js and public/js/config.js
 scripts/build-app.js   web bundle for the Flutter app in app/
 scripts/build-portal.js  npm run build:crazygames -> dist/crazygames.zip
-scripts/og.html        source of public/og.png, the link-preview image
+scripts/og.html        source of public/og.jpg, the link-preview image
 src/rules.js           every constant, with the rulebook cited
 src/engine.js          pure game logic: (state, action) -> { state, events[] }
 src/bot.js             opponent AI — public information only
