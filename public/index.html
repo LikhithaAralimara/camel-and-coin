@@ -1,6 +1,29 @@
 <title>Camel &amp; Coin</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="A two-player trading card game set in a Rajasthani bazaar. Play a bot or send a friend a link and trade camels, spice and diamonds — free, in the browser, no sign-up.">
+<meta name="theme-color" content="#1b0e24">
+<link rel="canonical" href="https://camel-and-coin.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Camel &amp; Coin">
+<meta property="og:title" content="Camel &amp; Coin — a two-player bazaar trading game">
+<meta property="og:description" content="Trade camels, spice and diamonds against a bot or a friend. Free, in the browser, no sign-up.">
+<meta property="og:url" content="https://camel-and-coin.vercel.app/">
+<meta property="og:image" content="https://camel-and-coin.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://camel-and-coin.vercel.app/og.png">
+<script>
+  /* Before first paint: the chosen card theme, and page-view analytics on the
+     Vercel deploy only (other hosts have no /_vercel endpoint). */
+  try { if (localStorage.getItem('cc.theme') === 'classic') document.documentElement.dataset.theme = 'classic'; } catch (e) {}
+  if (/\.vercel\.app$/.test(location.hostname)) {
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    var va = document.createElement('script'); va.defer = true; va.src = '/_vercel/insights/script.js';
+    document.head.appendChild(va);
+  }
+</script>
 <link rel="stylesheet" href="styles.css">
 <link rel="preload" href="fonts/cinzel-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/rajdhani-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -61,7 +84,10 @@
       <button class="btn big gold" id="joinRoom">Join</button>
     </div>
 
-    <button class="btn ghost" id="openRules">How to play</button>
+    <div class="row center">
+      <button class="btn ghost" id="openRules">How to play</button>
+      <button class="btn ghost" id="themeToggle" title="Card colours">Cards: Bazaar</button>
+    </div>
   </div>
   <p class="foot">Full rules · best of three rounds · 55 cards</p>
 </section>
@@ -91,6 +117,7 @@
     </div>
 
     <div class="chatbox">
+      <button class="btn small ghost chat-toggle" id="chatToggle" type="button">Hide chat</button>
       <div class="chatlog" id="lobbyChat"></div>
       <form class="chatform" id="lobbyChatForm">
         <input id="lobbyChatInput" maxlength="200" placeholder="Say something…" autocomplete="off">
@@ -210,6 +237,10 @@
       <button class="btn gold big" id="btnRematch">Rematch</button>
       <button class="btn ghost" id="btnQuit">Back to menu</button>
     </div>
+    <div class="row center share-row">
+      <button class="btn small" id="btnShare">Share result</button>
+      <button class="btn small gold" id="btnChallenge">Challenge a friend</button>
+    </div>
   </div>
 </div>
 
@@ -244,6 +275,8 @@
 <script src="js/config.js"></script>
 <script src="js/core-bundle.js"></script>
 <script src="js/net.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/chatfilter.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/anim.js"></script>
 <script src="js/game.js"></script>

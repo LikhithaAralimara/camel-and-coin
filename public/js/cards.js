@@ -1,10 +1,10 @@
 /*
  * Goods metadata, inline artwork, and card / token markup.
  *
- * The palette mirrors the published Jaipur components, where each good is
- * colour-coded: diamonds red, gold yellow, silver blue, cloth purple,
- * spice green, leather brown, camels sand. Two sets of custom properties
- * drive every piece of art:
+ * Each good is colour-coded with this game's own "Bazaar" grounds: diamonds
+ * teal, gold indigo, silver slate, cloth vermilion, spice maroon, leather
+ * olive, camels sand (a "Classic" theme is selectable on the website). Two
+ * sets of custom properties drive every piece of art:
  *
  *   --c1 --c2 --c3   the CARD / TOKEN ground (light -> mid -> shadow)
  *   --o1 --o2 --o3   the depicted OBJECT (highlight -> body -> shade)
@@ -19,12 +19,12 @@
   const GOODS = ['diamond', 'gold', 'silver', 'cloth', 'spice', 'leather'];
 
   const META = {
-    diamond: { label: 'Diamonds', short: 'Diamond', min: 2, ground: 'red' },
-    gold:    { label: 'Gold',     short: 'Gold',    min: 2, ground: 'yellow' },
-    silver:  { label: 'Silver',   short: 'Silver',  min: 2, ground: 'blue' },
-    cloth:   { label: 'Cloth',    short: 'Cloth',   min: 1, ground: 'purple' },
-    spice:   { label: 'Spice',    short: 'Spice',   min: 1, ground: 'green' },
-    leather: { label: 'Leather',  short: 'Leather', min: 1, ground: 'brown' },
+    diamond: { label: 'Diamonds', short: 'Diamond', min: 2, ground: 'teal' },
+    gold:    { label: 'Gold',     short: 'Gold',    min: 2, ground: 'indigo' },
+    silver:  { label: 'Silver',   short: 'Silver',  min: 2, ground: 'slate' },
+    cloth:   { label: 'Cloth',    short: 'Cloth',   min: 1, ground: 'vermilion' },
+    spice:   { label: 'Spice',    short: 'Spice',   min: 1, ground: 'maroon' },
+    leather: { label: 'Leather',  short: 'Leather', min: 1, ground: 'olive' },
     camel:   { label: 'Camels',   short: 'Camel',   min: 0, ground: 'sand' },
   };
 

@@ -128,34 +128,37 @@ the deck, tokens and hands reset between rounds and the other player deals.
 
 ## Components
 
-The cards and tokens follow the published game's component set and its colour
-coding, so a card you recognise at the table is the card you see here. Cloth is
-the pink of the Pink City, which is also the game's own design language:
+Each good is colour-coded with this game's own "Bazaar" grounds. The objects
+keep their natural colours, so gold still reads as gold whatever it sits on:
 
 | Good | Ground | What the card shows | Tokens |
 |---|---|---|---|
-| Diamonds | red | three cut brilliants | 7 · 7 · 5 · 5 · 5 |
-| Gold | yellow | a pyramid of bullion bars | 6 · 6 · 5 · 5 · 5 |
-| Silver | blue | ingots and loose coins | 5 · 5 · 5 · 5 · 5 |
-| Cloth | pink | three rolled bolts | 5 · 3 · 3 · 2 · 2 · 1 · 1 |
-| Spice | green | burlap sacks heaped with spice | 5 · 3 · 3 · 2 · 2 · 1 · 1 |
-| Leather | brown | a stretched, stitched hide | 4 · 3 · 2 · 1 · 1 · 1 · 1 · 1 · 1 |
+| Diamonds | teal | three cut brilliants | 7 · 7 · 5 · 5 · 5 |
+| Gold | indigo | a pyramid of bullion bars | 6 · 6 · 5 · 5 · 5 |
+| Silver | slate | ingots and loose coins | 5 · 5 · 5 · 5 · 5 |
+| Cloth | vermilion | three rolled bolts | 5 · 3 · 3 · 2 · 2 · 1 · 1 |
+| Spice | maroon | burlap sacks heaped with spice | 5 · 3 · 3 · 2 · 2 · 1 · 1 |
+| Leather | olive | a stretched, stitched hide | 4 · 3 · 2 · 1 · 1 · 1 · 1 · 1 · 1 |
 | Camels | sand | a dromedary in a saddle blanket | — |
+
+The menu's **Cards** button switches to a *Classic* theme on the website (red,
+yellow, blue, pink, green, brown, and a madder-red back). Portal builds always
+use Bazaar.
 
 Goods tokens are round discs with a milled rim, the goods art showing through,
 and the rupee value. Bonus tokens carry their pile size (3, 4 or 5) on the back
 and their value on the face, so an opponent's token shows you which pile it came
 from and nothing more. The camel token is the 5-rupee disc for the largest herd,
-and all 55 cards share one back: deep madder red with a gold medallion.
+and all 55 cards share one back: deep emerald with a gold medallion.
 
 Everything is drawn as inline SVG from a single palette block in `styles.css`,
-where each good owns a ground colour (`--c1/--c2/--c3`) and an object colour
-(`--o1/--o2/--o3/--o4`). A card, its token, its pile, its row in the rules sheet
+where each good owns a ground colour (`--c1/--c2/--c3`, overridden under
+`[data-theme="classic"]`) and an object colour (`--o1/--o2/--o3/--o4`). A card, its token, its pile, its row in the rules sheet
 and its row in the sell panel all read from that one block, so they cannot drift.
 
-**A note on the art:** these are original drawings matched to the real game's
-colour coding, subjects and component shapes. They are not copies of the
-published illustrations, which are Space Cowboys' copyright.
+**A note on the art:** these are original drawings with their own colour scheme.
+They are not copies of the published illustrations, which are Space Cowboys'
+copyright.
 
 ---
 
@@ -164,12 +167,18 @@ published illustrations, which are Space Cowboys' copyright.
 ```
 server.js              express + socket.io host for online rooms
 scripts/build.js       writes public/js/core-bundle.js and public/js/config.js
+scripts/build-app.js   web bundle for the Flutter app in app/
+scripts/build-portal.js  npm run build:crazygames -> dist/crazygames.zip
+scripts/og.html        source of public/og.png, the link-preview image
 src/rules.js           every constant, with the rulebook cited
 src/engine.js          pure game logic: (state, action) -> { state, events[] }
 src/bot.js             opponent AI — public information only
 src/rooms.js           rooms, invites, reconnects, bot turn scheduling
 src/session.js         the wire protocol, shared by the server and the browser
 public/js/net.js       transport: in-page, peer-to-peer (WebRTC), or a remote socket
+public/js/ads.js       portal adapter (CrazyGames SDK); a no-op on our own site
+public/js/chatfilter.js  masks abuse in room chat
+public/js/vendor/      PeerJS 1.5.5 (MIT), bundled
 public/                index.html, styles.css, js/{cards,anim,game,main}.js
 test/invariants.js     fuzz harness + rule fixtures
 ```

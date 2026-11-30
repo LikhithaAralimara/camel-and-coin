@@ -1,0 +1,95 @@
+/*
+ * Portal adapter. Everything outside this file talks to `Portal`, which is a
+ * no-op unless the build targets a portal (window.PORTAL from config.js) AND
+ * the page is actually running there. Our own site never loads an SDK and
+ * never shows an ad.
+ *
+ *   crazygames   CrazyGames SDK v3: gameplay start/stop, one midgame ad after
+ *                a match against a bot, and the portal's own invite links
+ *                (portals don't allow links out to our domain).
+ *
+ * Ads only ever run after a bot match: an ad in a host's tab would stall a
+ * peer-to-peer room for the guest.
+ */
+(function (w) {
+  'use strict';
+
+  const SDK_SRC = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
+
+  let sdk = null;          // CrazyGames.SDK once it is up and on the portal
+  let playing = false;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = () => resolve();
+      el.onerror = () => reject(new Error('SDK failed to load'));
+      document.head.appendChild(el);
+    });
+  }
+
+  const Portal = {
+    get name() { return w.PORTAL || null; },
+    // Running inside the portal with a live SDK.
+    get active() { return !!sdk; },
+
+    async init() {
+      if (Portal.name !== 'crazygames') return;
+      try {
+        await loadScript(SDK_SRC);
+        const S = w.CrazyGames && w.CrazyGames.SDK;
+        if (!S) return;
+        await S.init();
+        // 'local' and 'disabled' mean we're not on CrazyGames: stay a no-op.
+        if (S.environment !== 'crazygames') return;
+        sdk = S;
+        try { sdk.game.loadingStop(); } catch (e) { /* older SDK */ }
+      } catch (e) {
+        console.warn('[portal] SDK unavailable:', e && e.message);
+      }
+    },
+
+    gameplayStart() {
+      if (!sdk || playing) return;
+      playing = true;
+      try { sdk.game.gameplayStart(); } catch (e) { /* ignore */ }
+    },
+
+    gameplayStop() {
+      if (!sdk || !playing) return;
+      playing = false;
+      try { sdk.game.gameplayStop(); } catch (e) { /* ignore */ }
+    },
+
+    // Resolves when the ad is over (or there was none), so callers can await it.
+    matchEndAd() {
+      if (!sdk) return Promise.resolve();
+      return new Promise((resolve) => {
+        const wasMuted = w.FX && w.FX.isMuted();
+        const done = () => { if (w.FX) w.FX.setMuted(wasMuted); resolve(); };
+        try {
+          sdk.ad.requestAd('midgame', {
+            adStarted: () => { if (w.FX) w.FX.setMuted(true); },
+            adFinished: done,
+            adError: done,
+          });
+        } catch (e) { done(); }
+      });
+    },
+
+    // The portal's own link to a room, or null to build our usual one.
+    inviteLink(code) {
+      if (!sdk) return null;
+      try { return sdk.game.inviteLink({ roomId: code }); } catch (e) { return null; }
+    },
+
+    // A room code the portal opened us with, if any.
+    inviteRoom() {
+      if (!sdk) return null;
+      try { return sdk.game.getInviteParam('roomId') || null; } catch (e) { return null; }
+    },
+  };
+
+  w.Portal = Portal;
+})(window);

@@ -110,7 +110,8 @@
   // it runs for a bot game — and the other players connect straight to it over
   // WebRTC. PeerJS's public broker only introduces the two browsers; game
   // traffic never touches it. The room lives exactly as long as the host's tab.
-  const PEERJS_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+  // Bundled (js/vendor, MIT) so portal and app builds need no third-party CDN.
+  const PEERJS_SRC = 'js/vendor/peerjs.min.js';
   const PEER_PREFIX = 'camelcoin-v1-';           // the broker is shared with every PeerJS app
   const JOIN_TIMEOUT_MS = 12000;
   const REJOIN_TIMEOUT_MS = 6000;               // the broker is slow to notice a vanished host

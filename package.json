@@ -8,7 +8,8 @@
     "start": "node scripts/build.js && node server.js",
     "dev": "node scripts/build.js && node server.js",
     "test": "node test/invariants.js 400",
-    "build:app": "node scripts/build-app.js"
+    "build:app": "node scripts/build-app.js",
+    "build:crazygames": "node scripts/build-portal.js crazygames"
   },
   "engines": {
     "node": ">=18"

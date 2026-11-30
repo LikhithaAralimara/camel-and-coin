@@ -243,6 +243,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,41,.16);b
 @keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
 
 .chatbox{display:flex;flex-direction:column;gap:8px}
+.chat-toggle{align-self:flex-end}
+.chatbox.muted .chatlog,.chatbox.muted .chatform{display:none}
+.share-row{margin-top:10px}
 .chatlog{height:110px;overflow:auto;padding:9px;border-radius:9px;background:rgba(0,0,0,.3);
   border:1px solid var(--edge-soft);font-size:13px;line-height:1.5}
 .cline{animation:panein .25s}
@@ -387,28 +390,40 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,41,.16);b
 /* ── cards ─────────────────────────────────────────────────────────────── */
 /* ── the goods palette ─────────────────────────────────────────────────────
    One block, used by every card, token, pile, rules row and sell row, so the
-   six goods can never drift apart. Colour coding follows the published game:
-   diamonds red, gold yellow, silver blue, cloth purple, spice green,
-   leather brown, camels sand.
+   six goods can never drift apart. The default "Bazaar" grounds are this
+   game's own: diamonds teal, gold indigo, silver slate, cloth vermilion,
+   spice maroon, leather olive, camels sand. The objects keep their natural
+   colours, so gold still reads as gold whatever it sits on.
 
      --c1 --c2 --c3   the card / token ground   (light, mid, shadow)
      --o1 --o2 --o3   the object depicted on it (highlight, body, shade)
      --o4             an accent: a gem's table, a mound of spice, a saddle
+
+   [data-theme="classic"] on <html> swaps in the original grounds.
    ───────────────────────────────────────────────────────────────────────── */
-.g-diamond{--c1:#ffd6cf;--c2:#bf3328;--c3:#5c0d11;
+.g-diamond{--c1:#c8f1ec;--c2:#12857f;--c3:#053a3a;
            --o1:#e8f7ff;--o2:#b4e2f7;--o3:#5a9dbf;--o4:#ffffff}
-.g-gold   {--c1:#ffeab0;--c2:#dfa61a;--c3:#784c03;
+.g-gold   {--c1:#dcd9ff;--c2:#423da3;--c3:#15123f;
            --o1:#fff7d4;--o2:#f7cb43;--o3:#a8720a;--o4:#fffbe8}
-.g-silver {--c1:#cfe4ff;--c2:#2c6cb2;--c3:#0f2e55;
+.g-silver {--c1:#e2e6ea;--c2:#56606b;--c3:#1e2429;
            --o1:#ffffff;--o2:#c9d6e2;--o3:#73869a;--o4:#ffffff}
-.g-cloth  {--c1:#ffd6ea;--c2:#dd4596;--c3:#6f0f41;
+.g-cloth  {--c1:#ffd9c0;--c2:#df5a1c;--c3:#6a1f03;
            --o1:#fff1f8;--o2:#f8aed3;--o3:#a82169;--o4:#ffffff}
-.g-spice  {--c1:#d6eeb0;--c2:#4d9a3b;--c3:#1a4817;
+.g-spice  {--c1:#f6c9d4;--c2:#8c1d3f;--c3:#3d0618;
            --o1:#f2e5c2;--o2:#dcc28c;--o3:#8a6b38;--o4:#d9772a}
-.g-leather{--c1:#ecd0a8;--c2:#965e2d;--c3:#43240e;
+.g-leather{--c1:#e3e6b8;--c2:#6e7a2a;--c3:#2b310c;
            --o1:#f4e0c3;--o2:#c2915f;--o3:#6b4321;--o4:#f4e0c3}
 .g-camel  {--c1:#ffe6b8;--c2:#cd9549;--c3:#67421a;
            --o1:#f8e1b6;--o2:#a9763a;--o3:#633f18;--o4:#b8372f}
+
+/* Classic: the grounds of the published components. Selectable on the
+   website; portal builds never offer it. */
+[data-theme="classic"] .g-diamond{--c1:#ffd6cf;--c2:#bf3328;--c3:#5c0d11}
+[data-theme="classic"] .g-gold   {--c1:#ffeab0;--c2:#dfa61a;--c3:#784c03}
+[data-theme="classic"] .g-silver {--c1:#cfe4ff;--c2:#2c6cb2;--c3:#0f2e55}
+[data-theme="classic"] .g-cloth  {--c1:#ffd6ea;--c2:#dd4596;--c3:#6f0f41}
+[data-theme="classic"] .g-spice  {--c1:#d6eeb0;--c2:#4d9a3b;--c3:#1a4817}
+[data-theme="classic"] .g-leather{--c1:#ecd0a8;--c2:#965e2d;--c3:#43240e}
 
 /* No --c* fallbacks here: `.card` and `.g-<good>` have the same specificity,
    so anything declared on .card would quietly win. Defaults live in var(). */
@@ -443,12 +458,13 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,41,.16);b
 .card:hover .sheen{animation:sheensweep .75s ease}
 @keyframes sheensweep{to{left:160%}}
 
-/* The shared back: deep madder red with a gold medallion, as printed. */
-.cback{--o1:#ffeec0;--o2:#d9a328;--o3:#8a5c05;--o4:#ffeec0;
+/* The shared back: deep emerald with a gold medallion (Classic: madder red). */
+.cback{--o1:#ffeec0;--o2:#d9a328;--o3:#8a5c05;--o4:#ffeec0;--b1:#1f6a50;--b2:#0f3d2c;--b3:#051c13;
   background:
     repeating-linear-gradient(45deg,rgba(255,220,150,.045) 0 6px,transparent 6px 12px),
     repeating-linear-gradient(-45deg,rgba(255,220,150,.045) 0 6px,transparent 6px 12px),
-    radial-gradient(circle at 50% 46%,#8d2432 0%,#58121f 58%,#2f0712 100%)}
+    radial-gradient(circle at 50% 46%,var(--b1) 0%,var(--b2) 58%,var(--b3) 100%)}
+[data-theme="classic"] .cback{--b1:#8d2432;--b2:#58121f;--b3:#2f0712}
 .bmedallion{position:absolute;inset:0;display:grid;place-items:center}
 .bmedallion i,.bmedallion b{position:absolute;border-radius:50%;pointer-events:none}
 .bmedallion i{width:62%;aspect-ratio:1;border:1.5px solid rgba(240,180,41,.55);

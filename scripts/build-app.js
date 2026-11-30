@@ -7,8 +7,8 @@
  *   npm run build:app
  *
  * Two settings differ from a web build:
- *   ROOM_SERVER_URL   the app's own pages come from 127.0.0.1, so rooms have to
- *                     be addressed absolutely
+ *   ROOM_SERVER_URL   "p2p": the app isn't on a static host, so it has to ask
+ *                     for peer-to-peer rooms explicitly
  *   INVITE_BASE_URL   an invite built from 127.0.0.1 would be useless to the
  *                     person receiving it
  */
@@ -21,12 +21,14 @@ const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'public');
 const DEST = path.join(ROOT, 'app', 'assets', 'web');
 
-const ROOM_SERVER = process.env.ROOM_SERVER_URL || 'https://camel-and-coin.onrender.com';
-const INVITE_BASE = process.env.INVITE_BASE_URL || ROOM_SERVER;
+// The app hosts rooms peer-to-peer like the website, so app and web players
+// can join each other; invites open the website for anyone without the app.
+const ROOM_SERVER = process.env.ROOM_SERVER_URL || 'p2p';
+const INVITE_BASE = process.env.INVITE_BASE_URL || 'https://camel-and-coin.vercel.app';
 
 execFileSync(process.execPath, [path.join(__dirname, 'build.js')], {
   stdio: 'inherit',
-  env: { ...process.env, ROOM_SERVER_URL: ROOM_SERVER, INVITE_BASE_URL: INVITE_BASE },
+  env: { ...process.env, ROOM_SERVER_URL: ROOM_SERVER, INVITE_BASE_URL: INVITE_BASE, SHARE_PATHS: '1' },
 });
 
 fs.rmSync(DEST, { recursive: true, force: true });

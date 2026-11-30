@@ -26,6 +26,7 @@
   /* -------------------------------------------------------------- screens */
   function show(id) {
     $$('.screen').forEach((s) => s.classList.toggle('show', s.id === id));
+    if (id === 'table') Portal.gameplayStart(); else Portal.gameplayStop();
   }
   function overlay(id, on) {
     const o = document.getElementById(id);
@@ -227,24 +228,25 @@
     return (netInfo && netInfo.note) || '';
   }
 
-  function paintInvite() {
-    if (!state.code) return;
-
-    // A build may declare where invites should point. The mobile app does,
-    // because its own address is a loopback server nobody else can reach.
-    const override = w.INVITE_BASE_URL;
-    if (override) {
-      $('#inviteLink').value = `${override}/?room=${state.code}`;
-      $('#netNote').textContent = netNote();
-      return;
-    }
-
-    // Keep the directory: served from a project subpath (GitHub Pages), an
-    // origin-only link would drop /camel-and-coin/ and 404 for the invitee.
+  // Where links to this game should point, ending in "/". A build may declare
+  // it (the mobile app does: its own address is a loopback server nobody else
+  // can reach). Otherwise keep the directory: served from a project subpath
+  // (GitHub Pages), an origin-only link would drop /camel-and-coin/ and 404.
+  function siteRoot() {
+    if (w.INVITE_BASE_URL) return `${w.INVITE_BASE_URL}/`;
     const dir = location.pathname.replace(/[^/]*$/, '');
     const base = (netInfo && netInfo.lanUrl && location.hostname === 'localhost')
       ? netInfo.lanUrl : location.origin;
-    $('#inviteLink').value = `${base}${dir}?room=${state.code}`;
+    return `${base}${dir}`;
+  }
+  // /i and /s are rewritten to the page (vercel.json) and exist only so
+  // page-view analytics can tell invites and shared results apart.
+  const sharePath = (p) => (w.SHARE_PATHS ? p : '');
+
+  function paintInvite() {
+    if (!state.code) return;
+    $('#inviteLink').value = Portal.inviteLink(state.code)
+      || `${siteRoot()}${sharePath('i')}?room=${state.code}`;
     $('#netNote').textContent = netNote();
   }
 
@@ -299,11 +301,20 @@
     $('#lobbyChatInput').value = '';
   });
 
+  // Portals require that players can switch chat off; remembered per browser.
+  function setChatHidden(on) {
+    $('.chatbox').classList.toggle('muted', on);
+    $('#chatToggle').textContent = on ? 'Show chat' : 'Hide chat';
+    try { LS.setItem('cc.chatHidden', on ? '1' : ''); } catch (e) { /* private mode */ }
+  }
+  $('#chatToggle').addEventListener('click', () => setChatHidden(!$('.chatbox').classList.contains('muted')));
+  try { if (LS.getItem('cc.chatHidden')) setChatHidden(true); } catch (e) { /* private mode */ }
+
   function addChat(line) {
     const box = $('#lobbyChat');
     const d = document.createElement('div');
     d.className = 'cline';
-    d.innerHTML = `<b>${esc(line.name)}</b> ${esc(line.text)}`;
+    d.innerHTML = `<b>${esc(ChatFilter.clean(line.name))}</b> ${esc(ChatFilter.clean(line.text))}`;
     box.appendChild(d);
     box.scrollTop = box.scrollHeight;
   }
@@ -558,8 +569,21 @@
     await FX.sleep(900);
   };
 
+  const BOT_NAMES = { easy: 'Novice', normal: 'Merchant', hard: 'Maharaja' };
+  let lastMatch = null;
+
   G.onMatchEnd = async (ev, view) => {
     const won = ev.winner === view.you;
+    const vsBot = Net.kind === 'local';
+    lastMatch = {
+      won, draw: !!ev.draw, vsBot,
+      mine: ev.seals[view.you], theirs: ev.seals[1 - view.you],
+      opponent: view.players[1 - view.you].name,
+    };
+    Portal.gameplayStop();
+    // Portals forbid links out to our own domain, so sharing is website-only.
+    $('#btnShare').hidden = Portal.active;
+    $('#btnChallenge').hidden = !vsBot;
     $('#matchTitle').textContent = ev.draw ? 'A drawn match' : won ? 'The Maharaja favours you' : 'Defeat';
     $('#matchSub').textContent = ev.draw
       ? 'Neither merchant could claim two seals of excellence.'
@@ -568,11 +592,52 @@
     if (won) { FX.confetti(240); FX.fireworks(7); FX.SFX.win(); } else FX.SFX.lose();
   };
 
-  $('#btnRematch').addEventListener('click', () => {
+  // The one ad break: after a bot match, on the way to the next thing. Never in
+  // a room, where an ad in the host's tab would stall the guest's game.
+  const adBreak = () => (Net.kind === 'local' ? Portal.matchEndAd() : Promise.resolve());
+
+  function shareText(m) {
+    const bot = `the ${BOT_NAMES[state.difficulty] || 'Merchant'} bot`;
+    if (m.draw) return `🐪 A drawn match at Camel & Coin, the two-player bazaar trading game.`;
+    if (m.vsBot) {
+      return m.won ? `🐪 I beat ${bot} ${m.mine}–${m.theirs} at Camel & Coin. Think you can?`
+        : `🐪 ${bot.replace(/^the/, 'The')} beat me ${m.theirs}–${m.mine} at Camel & Coin. Can you do better?`;
+    }
+    return m.won ? `🐪 I beat ${m.opponent} ${m.mine}–${m.theirs} at Camel & Coin, the two-player bazaar trading game.`
+      : `🐪 ${m.opponent} beat me ${m.theirs}–${m.mine} at Camel & Coin. Rematch soon.`;
+  }
+
+  $('#btnShare').addEventListener('click', async () => {
+    if (!lastMatch) return;
+    const text = shareText(lastMatch);
+    const url = `${siteRoot()}${sharePath('s')}`;
+    if (navigator.share) {
+      try { await navigator.share({ text, url }); return; } catch (e) {
+        if (e && e.name === 'AbortError') return;          // they closed the sheet
+      }
+    }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); FX.toast('Result copied — paste it anywhere.', 'good'); }
+    catch (e) { FX.toast('Could not copy the result.', 'bad'); }
+  });
+
+  $('#btnChallenge').addEventListener('click', async () => {
+    closeAllOverlays();
+    socket.emit('room:leave');
+    state.code = null;
+    show('menu');
+    await adBreak();
+    $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'host'));
+    $$('.tabpane').forEach((p) => p.classList.toggle('show', p.dataset.pane === 'host'));
+    $('#hostRoom').click();
+  });
+
+  $('#btnRematch').addEventListener('click', async () => {
     overlay('matchOverlay', false);
+    await adBreak();
     socket.emit('game:rematch', {}, (r) => { if (!r || !r.ok) FX.toast((r && r.error) || 'Could not restart.', 'bad'); });
   });
   $('#btnQuit').addEventListener('click', () => {
+    adBreak();
     closeAllOverlays();
     socket.emit('room:leave');
     state.code = null;
@@ -672,18 +737,39 @@
     });
   }
 
-  /* --------------------------------------------------- deep link ?room=CODE */
-  const q = new URLSearchParams(location.search);
-  const invited = (q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-  if (invited && Net.canPlayOnline) {
-    $('#codeInput').value = invited;
-    $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'join'));
-    $$('.tabpane').forEach((p) => p.classList.toggle('show', p.dataset.pane === 'join'));
-    if (savedName()) setTimeout(doJoin, 350);
-    else FX.toast(`You were invited to room ${invited} — enter a name and join.`, 'good');
-  } else if (invited) {
-    FX.toast(`Room ${invited} can't be opened in this browser.`, 'bad');
+  /* ---------------------------------------------------------- card theme */
+  // Bazaar is the game's own palette; Classic is offered on the website only.
+  const html = document.documentElement;
+  function paintTheme() {
+    $('#themeToggle').textContent = `Cards: ${html.dataset.theme === 'classic' ? 'Classic' : 'Bazaar'}`;
   }
+  if (w.PORTAL) {
+    delete html.dataset.theme;
+    $('#themeToggle').hidden = true;
+  }
+  $('#themeToggle').addEventListener('click', () => {
+    if (html.dataset.theme === 'classic') delete html.dataset.theme;
+    else html.dataset.theme = 'classic';
+    try { LS.setItem('cc.theme', html.dataset.theme || ''); } catch (e) { /* private mode */ }
+    paintTheme();
+  });
+  paintTheme();
+
+  /* --------------------------------------------------- deep link ?room=CODE */
+  // A portal hands over its own invite parameter, so wait for its SDK first.
+  Portal.init().then(() => {
+    const q = new URLSearchParams(location.search);
+    const invited = (Portal.inviteRoom() || q.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (invited && Net.canPlayOnline) {
+      $('#codeInput').value = invited;
+      $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'join'));
+      $$('.tabpane').forEach((p) => p.classList.toggle('show', p.dataset.pane === 'join'));
+      if (savedName()) setTimeout(doJoin, 350);
+      else FX.toast(`You were invited to room ${invited} — enter a name and join.`, 'good');
+    } else if (invited) {
+      FX.toast(`Room ${invited} can't be opened in this browser.`, 'bad');
+    }
+  });
 
   // A hosted room exists only in this tab, so closing it ends the guest's game.
   w.addEventListener('beforeunload', (e) => {

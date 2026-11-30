@@ -22,7 +22,7 @@ to browser. There's no server to pay for or keep awake.
   shows "room closed". The page warns before the host closes a tab with a guest connected.
 - **Mode:** `Net.onlineMode` is `remote` when `ROOM_SERVER_URL` isn't `null`,
   otherwise `p2p` (when the browser has `RTCPeerConnection`).
-- PeerJS `1.5.5` is loaded on demand from jsDelivr only when a room is opened.
+- PeerJS `1.5.5` is bundled at `public/js/vendor/peerjs.min.js` (MIT) and loaded only when a room is opened.
 
 ## Limits
 

@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  The link-preview image (public/og.png), drawn with the game's own card art.
+  Re-render after an art or palette change:
+
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+      --hide-scrollbars --window-size=1200,630 --screenshot=public/og.png scripts/og.html
+-->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../public/styles.css">
+<style>
+  body{width:1200px;height:630px;position:relative}
+  .og{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+  .og .title{font-size:92px}
+  .og .tag{font-size:22px;margin:0}
+  .fan{display:flex;justify-content:center;--card-w:120px;--card-h:168px;height:190px}
+  .fan .card{margin:0 -14px;transform:rotate(var(--r)) translateY(var(--y))}
+</style>
+<div id="sky"><div class="sun"></div></div>
+<div class="og">
+  <h1 class="title"><span>CAMEL</span><span class="amp">&amp;</span><span>COIN</span></h1>
+  <div class="fan" id="fan"></div>
+  <p class="tag">A two-player bazaar trading game · play free in your browser</p>
+</div>
+<script src="../public/js/cards.js"></script>
+<script>
+  const goods = ['camel', 'diamond', 'gold', 'silver', 'cloth', 'spice', 'leather'];
+  goods.forEach((g, i) => {
+    const el = Cards.cardEl({ id: i, good: g });
+    const k = i - (goods.length - 1) / 2;
+    el.style.setProperty('--r', `${k * 7}deg`);
+    el.style.setProperty('--y', `${Math.abs(k) * 9}px`);
+    document.getElementById('fan').appendChild(el);
+  });
+</script>

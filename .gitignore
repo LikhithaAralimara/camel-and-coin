@@ -8,3 +8,6 @@ node_modules/
 public/js/core-bundle.js
 public/js/config.js
 .env*
+
+# portal uploads (npm run build:crazygames)
+dist/
