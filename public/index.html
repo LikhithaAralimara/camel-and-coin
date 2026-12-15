@@ -1,14 +1,14 @@
 <title>Camel &amp; Coin</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="description" content="A two-player trading card game set in a Rajasthani bazaar. Play a bot or send a friend a link and trade camels, spice and diamonds — free, in the browser, no sign-up.">
+<meta name="description" content="A two-player trading card game set in a Rajasthani bazaar. Play a bot or send a friend a link and trade rubies, silk sarees and tea — free, in the browser, no sign-up.">
 <meta name="theme-color" content="#1b0e24">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://camel-and-coin.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Camel &amp; Coin">
 <meta property="og:title" content="Camel &amp; Coin — a two-player bazaar trading game">
-<meta property="og:description" content="Trade camels, spice and diamonds against a bot or a friend. Free, in the browser, no sign-up.">
+<meta property="og:description" content="Trade camels, rubies, silk sarees and tea against a bot or a friend. Free, in the browser, no sign-up.">
 <meta property="og:url" content="https://camel-and-coin.vercel.app/">
 <meta property="og:image" content="https://camel-and-coin.vercel.app/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <script>
   /* Before first paint: the chosen card theme, and page-view analytics on the
      Vercel deploy only (other hosts have no /_vercel endpoint). */
-  try { if (localStorage.getItem('cc.theme') === 'classic') document.documentElement.dataset.theme = 'classic'; } catch (e) {}
+  try { if (localStorage.getItem('cc.theme') === 'bazaar') document.documentElement.dataset.theme = 'bazaar'; } catch (e) {}
   if (/\.vercel\.app$/.test(location.hostname)) {
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     var va = document.createElement('script'); va.defer = true; va.src = '/_vercel/insights/script.js';
@@ -87,7 +87,7 @@
 
     <div class="row center">
       <button class="btn ghost" id="openRules">How to play</button>
-      <button class="btn ghost" id="themeToggle" title="Card colours">Cards: Bazaar</button>
+      <button class="btn ghost" id="themeToggle" title="Card colours">Colours: Natural</button>
     </div>
   </div>
   <p class="foot">Full rules · best of three rounds · 55 cards</p>

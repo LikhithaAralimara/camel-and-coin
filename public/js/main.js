@@ -692,13 +692,13 @@
 
   /* ------------------------------------------------------------- rules text */
   $('#rulesBody').innerHTML = `
-    <p>You and one rival are merchants in the markets of Jaipur. Win two rounds to earn two <b>seals of excellence</b> and the Maharaja's favour.</p>
+    <p>You and one rival are merchants in the bazaars of the Pink City. Win two rounds to earn two <b>seals of excellence</b> and the Maharaja's favour.</p>
     <h3>Your turn — do exactly one thing</h3>
     <ul>
       <li><b>Take one goods card</b> from the five-card market into your hand.</li>
       <li><b>Take every camel</b> in the market into your herd. Camels sit outside your hand.</li>
       <li><b>Exchange</b> two or more market cards for the same number from your hand and/or herd. You may never take camels this way, and you may not hand back a type you are taking.</li>
-      <li><b>Sell</b> cards of a single goods type. Diamonds, gold and silver must be sold two or more at a time.</li>
+      <li><b>Sell</b> cards of a single goods type. ${Cards.GOODS.filter((g) => Cards.META[g].min > 1).map((g, i) => (i ? Cards.META[g].label.toLowerCase() : Cards.META[g].label)).join(', ').replace(/, ([^,]*)$/, ' and $1')} must be sold two or more at a time.</li>
     </ul>
     <h3>Selling</h3>
     <p>You always receive the <b>highest remaining tokens</b> of that goods type. Sell three, four or five cards at once and you also draw a face-down <b>bonus token</b> — worth more the bigger the sale.</p>
@@ -739,18 +739,18 @@
   }
 
   /* ---------------------------------------------------------- card theme */
-  // Bazaar is the game's own palette; Classic is offered on the website only.
+  // Natural colours by default; Bazaar is an alternate set, website only.
   const html = document.documentElement;
   function paintTheme() {
-    $('#themeToggle').textContent = `Cards: ${html.dataset.theme === 'classic' ? 'Classic' : 'Bazaar'}`;
+    $('#themeToggle').textContent = `Colours: ${html.dataset.theme === 'bazaar' ? 'Bazaar' : 'Natural'}`;
   }
   if (w.PORTAL) {
     delete html.dataset.theme;
     $('#themeToggle').hidden = true;
   }
   $('#themeToggle').addEventListener('click', () => {
-    if (html.dataset.theme === 'classic') delete html.dataset.theme;
-    else html.dataset.theme = 'classic';
+    if (html.dataset.theme === 'bazaar') delete html.dataset.theme;
+    else html.dataset.theme = 'bazaar';
     try { LS.setItem('cc.theme', html.dataset.theme || ''); } catch (e) { /* private mode */ }
     paintTheme();
   });

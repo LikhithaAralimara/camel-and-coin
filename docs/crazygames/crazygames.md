@@ -26,8 +26,9 @@ npm run build                # afterwards, to put public/js/config.js back for t
 - Invites use `SDK.game.inviteLink({ roomId })`; an opened invite is read with
   `SDK.game.getInviteParam('roomId')` and joins the room.
 - *Share result* is hidden (portals don't allow links out to our domain).
-- The Classic theme toggle is hidden; the portal always shows the game's own
-  Bazaar palette (CrazyGames pays only games "distinguishable from existing games").
+- The colour toggle is hidden and the natural colours are used. The game's own
+  goods (rubies, jewellery, silver utensils, silk sarees, tea, shoes) keep it
+  "distinguishable from existing games", which CrazyGames requires to pay.
 - Room chat: abuse is masked (`public/js/chatfilter.js`) and players can hide chat.
 
 ## Submission checklist (owner)
@@ -46,5 +47,5 @@ npm run build                # afterwards, to put public/js/config.js back for t
 ## Legal note
 
 The rules are an implementation of a published game; rules aren't copyrightable,
-but the developer terms include an IP warranty and indemnity. Keep the name, art
-and palette our own, and keep the README disclaimer.
+but the developer terms include an IP warranty and indemnity. Keep the name, the
+goods and the art our own, and keep the README disclaimer.

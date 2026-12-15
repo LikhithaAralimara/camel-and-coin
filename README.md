@@ -128,35 +128,37 @@ the deck, tokens and hands reset between rounds and the other player deals.
 
 ## Components
 
-Each good is colour-coded with this game's own "Bazaar" grounds. The objects
-keep their natural colours, so gold still reads as gold whatever it sits on:
+This bazaar trades its own goods, each on a ground in its natural colour. In
+code they keep the rulebook's ids (`diamond`, `gold`, `silver`, `cloth`,
+`spice`, `leather`), so the rules engine and the protocol are unchanged; only
+the names and drawings in `public/js/cards.js` differ:
 
-| Good | Ground | What the card shows | Tokens |
+| Good (id) | Ground | What the card shows | Tokens |
 |---|---|---|---|
-| Diamonds | teal | three cut brilliants | 7 · 7 · 5 · 5 · 5 |
-| Gold | indigo | a pyramid of bullion bars | 6 · 6 · 5 · 5 · 5 |
-| Silver | slate | ingots and loose coins | 5 · 5 · 5 · 5 · 5 |
-| Cloth | vermilion | three rolled bolts | 5 · 3 · 3 · 2 · 2 · 1 · 1 |
-| Spice | maroon | burlap sacks heaped with spice | 5 · 3 · 3 · 2 · 2 · 1 · 1 |
-| Leather | olive | a stretched, stitched hide | 4 · 3 · 2 · 1 · 1 · 1 · 1 · 1 · 1 |
+| Rubies (`diamond`) | red | a cut ruby flanked by two smaller ones | 7 · 7 · 5 · 5 · 5 |
+| Jewellery (`gold`) | yellow | a beaded gold necklace with a ruby pendant | 6 · 6 · 5 · 5 · 5 |
+| Silver utensils (`silver`) | blue | a lota on a thali, with a tumbler | 5 · 5 · 5 · 5 · 5 |
+| Silk sarees (`cloth`) | pink | three folded sarees with zari borders | 5 · 3 · 3 · 2 · 2 · 1 · 1 |
+| Tea (`spice`) | green | a woven basket heaped with tea leaves | 5 · 3 · 3 · 2 · 2 · 1 · 1 |
+| Shoes (`leather`) | tan | a pair of embroidered juttis | 4 · 3 · 2 · 1 · 1 · 1 · 1 · 1 · 1 |
 | Camels | sand | a dromedary in a saddle blanket | — |
 
-The menu's **Cards** button switches to a *Classic* theme on the website (red,
-yellow, blue, pink, green, brown, and a madder-red back). Portal builds always
-use Bazaar.
+The menu's **Colours** button switches the website to an alternate *Bazaar* set
+of grounds (teal, indigo, slate, vermilion, maroon, olive, emerald back).
+Portal builds always use the natural colours.
 
 Goods tokens are round discs with a milled rim, the goods art showing through,
 and the rupee value. Bonus tokens carry their pile size (3, 4 or 5) on the back
 and their value on the face, so an opponent's token shows you which pile it came
 from and nothing more. The camel token is the 5-rupee disc for the largest herd,
-and all 55 cards share one back: deep emerald with a gold medallion.
+and all 55 cards share one back: deep madder red with a gold medallion.
 
 Everything is drawn as inline SVG from a single palette block in `styles.css`,
 where each good owns a ground colour (`--c1/--c2/--c3`, overridden under
-`[data-theme="classic"]`) and an object colour (`--o1/--o2/--o3/--o4`). A card, its token, its pile, its row in the rules sheet
+`[data-theme="bazaar"]`) and an object colour (`--o1/--o2/--o3/--o4`). A card, its token, its pile, its row in the rules sheet
 and its row in the sell panel all read from that one block, so they cannot drift.
 
-**A note on the art:** these are original drawings with their own colour scheme.
+**A note on the art:** these are original drawings of this game's own goods.
 They are not copies of the published illustrations, which are Space Cowboys'
 copyright.
 
