@@ -184,18 +184,15 @@
       box.className = 'pile g-' + g + (pile.length === 0 ? ' gone' : '');
       box.dataset.rect = 'pile:' + g;
       box.title = `${Cards.META[g].label} — ${pile.length} token${pile.length === 1 ? '' : 's'} left`;
-      // Every coin left, laid out in the order they'll be paid: the next one
-      // larger, the rest beside it, so the whole pile can be read at a glance.
-      const ico = document.createElement('span');
-      ico.className = 'pico';
-      ico.innerHTML = Cards.icon(g);
-      const coins = document.createElement('div');
-      coins.className = 'pcoins';
-      pile.slice().reverse().forEach((value, i) => {
-        coins.appendChild(Cards.tokenEl(g, value, { cls: i ? 'psmall' : 'ptoken' }));
+      // Laid out the way piles sit on a real table: the next coin on top, the
+      // rest staggered underneath it with their values peeking out.
+      const order = pile.slice().reverse();
+      order.forEach((value, i) => {
+        const t = Cards.tokenEl(g, value, { cls: i ? 'pcoin under' : 'pcoin' });
+        t.style.zIndex = String(order.length - i);
+        box.appendChild(t);
       });
-      if (!pile.length) coins.innerHTML = '<span class="pgone">sold out</span>';
-      box.append(ico, coins);
+      if (!pile.length) box.innerHTML = '<span class="pgone">sold out</span>';
       el.pileRail.appendChild(box);
     }
 
