@@ -184,21 +184,18 @@
       box.className = 'pile g-' + g + (pile.length === 0 ? ' gone' : '');
       box.dataset.rect = 'pile:' + g;
       box.title = `${Cards.META[g].label} — ${pile.length} token${pile.length === 1 ? '' : 's'} left`;
-      // The real top coin, sitting on a stack as tall as what's left under it.
+      // Every coin left, laid out in the order they'll be paid: the next one
+      // larger, the rest beside it, so the whole pile can be read at a glance.
+      const ico = document.createElement('span');
+      ico.className = 'pico';
+      ico.innerHTML = Cards.icon(g);
       const coins = document.createElement('div');
       coins.className = 'pcoins';
-      for (let i = Math.min(pile.length, 4) - 1; i >= 1; i--) {
-        const d = document.createElement('span');
-        d.className = 'pdisc';
-        d.style.setProperty('--i', i);
-        coins.appendChild(d);
-      }
-      if (pile.length) coins.appendChild(Cards.tokenEl(g, pile[pile.length - 1], { cls: 'ptoken' }));
-      else coins.innerHTML = '<span class="pempty"></span>';
-      const count = document.createElement('div');
-      count.className = 'pcount';
-      count.textContent = pile.length ? `${pile.length} left` : 'sold out';
-      box.append(coins, count);
+      pile.slice().reverse().forEach((value, i) => {
+        coins.appendChild(Cards.tokenEl(g, value, { cls: i ? 'psmall' : 'ptoken' }));
+      });
+      if (!pile.length) coins.innerHTML = '<span class="pgone">sold out</span>';
+      box.append(ico, coins);
       el.pileRail.appendChild(box);
     }
 

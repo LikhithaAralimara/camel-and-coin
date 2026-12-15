@@ -334,20 +334,21 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,41,.16);b
 /* ── board ─────────────────────────────────────────────────────────────── */
 .board{position:relative;z-index:8;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:clamp(6px,1.4vh,16px);min-height:0;padding:0 clamp(8px,2vw,20px)}
-.pilerail{display:flex;gap:clamp(5px,.9vw,12px);flex-wrap:wrap;justify-content:center}
-.pile{position:relative;width:clamp(52px,5.6vw,72px);padding:8px 4px 6px;border-radius:12px;
-  text-align:center;background:rgba(0,0,0,.32);border:1px solid var(--edge-soft);transition:.35s}
-.pile.gone{opacity:.35;filter:grayscale(1);transform:scale(.92)}
-/* The top coin of each pile, whole, on a short stack of the coins beneath it. */
-.pcoins{position:relative;width:clamp(36px,3.8vw,46px);aspect-ratio:1;margin:0 auto 7px}
-.pcoins .pdisc{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 50% 30%,var(--c2),var(--c3));
-  transform:translateY(calc(var(--i) * 2.5px));box-shadow:0 2px 3px rgba(0,0,0,.45)}
-.pcoins .token.ptoken{position:absolute;inset:0;width:100%;height:100%}
-.ptoken .tv{font-size:clamp(14px,1.5vw,18px)}
-.ptoken .tart{opacity:.5}
-.pempty{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(253,243,224,.3)}
-.pcount{position:relative;font-size:10px;letter-spacing:.1em;color:rgba(253,243,224,.55)}
+.pilerail{display:grid;grid-template-columns:repeat(2,auto);gap:5px clamp(8px,1.4vw,18px);justify-content:center}
+.pile{display:flex;align-items:center;gap:6px;padding:3px 9px 3px 5px;border-radius:999px;
+  background:rgba(0,0,0,.28);border:1px solid var(--edge-soft);transition:.35s}
+.pile.gone{opacity:.4;filter:grayscale(1)}
+.pico{width:clamp(16px,1.6vw,20px);height:clamp(16px,1.6vw,20px);flex:0 0 auto}
+.pico .ic{width:100%;height:100%}
+/* The whole pile, in paying order: the next coin larger, the rest beside it. */
+.pcoins{display:flex;align-items:center;gap:3px}
+.pcoins .token.ptoken{width:clamp(26px,2.5vw,32px);height:clamp(26px,2.5vw,32px)}
+.pcoins .token.ptoken .tv{font-size:clamp(12px,1.2vw,15px)}
+.pcoins .token.psmall{width:clamp(18px,1.7vw,22px);height:clamp(18px,1.7vw,22px);
+  box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 -1px 3px rgba(0,0,0,.3)}
+.pcoins .token.psmall .tv{font-size:clamp(9px,.85vw,11px)}
+.pcoins .token.psmall .trim{inset:1.5px;border-width:1px}
+.pgone{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(253,243,224,.55)}
 
 .mid{display:flex;align-items:center;gap:clamp(8px,1.6vw,22px)}
 .deck{position:relative;width:var(--card-w);height:var(--card-h);flex:0 0 auto;
@@ -706,9 +707,12 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,41,.16);b
   .scoregrid{grid-template-columns:1fr}
   .ticker{display:none}
 }
+@media (max-width:560px){
+  .pilerail{grid-template-columns:auto}
+}
 @media (max-height:620px){
   .marketlabel,.handmeta,.herd small{display:none}
-  .pile{padding:4px 3px 3px}
+  .pile{padding:2px 7px 2px 4px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;
