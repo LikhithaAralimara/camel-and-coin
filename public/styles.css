@@ -335,22 +335,19 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,41,.16);b
 .board{position:relative;z-index:8;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:clamp(6px,1.4vh,16px);min-height:0;padding:0 clamp(8px,2vw,20px)}
 .pilerail{display:flex;gap:clamp(5px,.9vw,12px);flex-wrap:wrap;justify-content:center}
-.pile{position:relative;width:clamp(48px,5.4vw,70px);padding:7px 4px 5px;border-radius:12px;
-  text-align:center;background:rgba(0,0,0,.42);border:1px solid var(--edge-soft);
-  transition:.35s;overflow:hidden}
-.pile::before{content:"";position:absolute;inset:0;opacity:.3;
-  background:radial-gradient(circle at 50% 0%,var(--c2),transparent 74%)}
-.pile.gone{opacity:.28;filter:grayscale(1);transform:scale(.9)}
-.pile.gone .ptop{text-decoration:line-through}
-.pstack{position:absolute;inset:0;pointer-events:none}
-.pstack i{position:absolute;left:50%;bottom:4px;width:70%;height:4px;border-radius:3px;
-  transform:translateX(-50%) translateY(calc(var(--i) * -3px));
-  background:linear-gradient(90deg,transparent,var(--c2),transparent);opacity:.5}
-.ptop{position:relative;font-family:var(--f-title);font-weight:900;font-size:clamp(17px,2vw,24px);
-  line-height:1;color:var(--gold-lt);text-shadow:0 2px 8px rgba(0,0,0,.7)}
-.pico{position:relative;height:clamp(18px,2vw,26px);margin:2px auto 0;opacity:.95}
-.pico .ic{height:100%}
-.pcount{position:relative;font-size:10px;letter-spacing:.14em;color:rgba(253,243,224,.45)}
+.pile{position:relative;width:clamp(52px,5.6vw,72px);padding:8px 4px 6px;border-radius:12px;
+  text-align:center;background:rgba(0,0,0,.32);border:1px solid var(--edge-soft);transition:.35s}
+.pile.gone{opacity:.35;filter:grayscale(1);transform:scale(.92)}
+/* The top coin of each pile, whole, on a short stack of the coins beneath it. */
+.pcoins{position:relative;width:clamp(36px,3.8vw,46px);aspect-ratio:1;margin:0 auto 7px}
+.pcoins .pdisc{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,var(--c2),var(--c3));
+  transform:translateY(calc(var(--i) * 2.5px));box-shadow:0 2px 3px rgba(0,0,0,.45)}
+.pcoins .token.ptoken{position:absolute;inset:0;width:100%;height:100%}
+.ptoken .tv{font-size:clamp(14px,1.5vw,18px)}
+.ptoken .tart{opacity:.5}
+.pempty{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(253,243,224,.3)}
+.pcount{position:relative;font-size:10px;letter-spacing:.1em;color:rgba(253,243,224,.55)}
 
 .mid{display:flex;align-items:center;gap:clamp(8px,1.6vw,22px)}
 .deck{position:relative;width:var(--card-w);height:var(--card-h);flex:0 0 auto;
@@ -401,19 +398,19 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,41,.16);b
 
    [data-theme="bazaar"] on <html> swaps in an alternate set of grounds.
    ───────────────────────────────────────────────────────────────────────── */
-.g-diamond{--c1:#d0435a;--c2:#701126;--c3:#24030b;
-           --o1:#ff8da3;--o2:#f0163f;--o3:#8c0424;--o4:#ffd3dc}
-.g-gold   {--c1:#e3aa34;--c2:#8c5a09;--c3:#352000;
-           --o1:#fff7d1;--o2:#ffd65c;--o3:#a66d04;--o4:#e0244a}
-.g-silver {--c1:#5b9be0;--c2:#1d4b8c;--c3:#07183a;
-           --o1:#ffffff;--o2:#dbe4ee;--o3:#8597ab;--o4:#ffffff}
-.g-cloth  {--c1:#ff86bd;--c2:#b0226f;--c3:#480427;
-           --o1:#ffd9a0;--o2:#ff9420;--o3:#b75400;--o4:#8c1450}
-.g-spice  {--c1:#6db864;--c2:#1f5f2c;--c3:#072810;
-           --o1:#ecffc9;--o2:#aee46e;--o3:#3e7a22;--o4:#d9a868}
-.g-leather{--c1:#e9c590;--c2:#a77440;--c3:#3f250d;
-           --o1:#8a5a36;--o2:#3d2210;--o3:#120904;--o4:#f2c230}
-.g-camel  {--c1:#f6dba6;--c2:#c08a44;--c3:#55370f;
+.g-diamond{--c1:#ecccd0;--c2:#a65a66;--c3:#4a2229;
+           --o1:#f7d2d9;--o2:#c73d58;--o3:#7a1f32;--o4:#fbe9ed}
+.g-gold   {--c1:#f1e2bd;--c2:#b38f4f;--c3:#55421f;
+           --o1:#fff6dc;--o2:#e9c66f;--o3:#8f6a24;--o4:#b8434f}
+.g-silver {--c1:#d5e0ec;--c2:#6584a3;--c3:#29394c;
+           --o1:#ffffff;--o2:#e0e6ed;--o3:#8c99a8;--o4:#ffffff}
+.g-cloth  {--c1:#f2d4df;--c2:#b8728d;--c3:#542a3b;
+           --o1:#f7deb8;--o2:#e2a55f;--o3:#9b6833;--o4:#7d3550}
+.g-spice  {--c1:#dce7cf;--c2:#728f65;--c3:#2e3f29;
+           --o1:#eff6df;--o2:#b6d190;--o3:#5b7a46;--o4:#c9a77a}
+.g-leather{--c1:#f0e2cc;--c2:#b49673;--c3:#4e3c28;
+           --o1:#7a5a40;--o2:#4a3222;--o3:#1e140c;--o4:#d9b25a}
+.g-camel  {--c1:#f3e4c6;--c2:#c5a170;--c3:#5b452a;
            --o1:#f8e1b6;--o2:#a9763a;--o3:#633f18;--o4:#b8372f}
 
 /* Bazaar: an alternate set of grounds, chosen from the menu. */
