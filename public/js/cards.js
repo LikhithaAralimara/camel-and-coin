@@ -53,6 +53,7 @@
       <path d="M-11-3-6-11H6l5 8Z" class="o1"/>
       <path d="M-6-11H6l1 8H-7Z" class="o4"/>
       <path d="M-11-3H11M-7-3-6-11M7-3 6-11" class="lnx"/>
+      <path d="M-11-3-6-11H6l5 8L0 14Z" class="rim"/>
     </g>`;
   }
 
@@ -129,7 +130,8 @@
     switch (good) {
       // Rubies: a cut stone flanked by two smaller ones.
       case 'diamond':
-        return svg(gem(24, 23, 1.08) + gem(11, 38, 0.5) + gem(37, 38, 0.5));
+        return svg(gem(24, 23, 1.08) + gem(11, 38, 0.5) + gem(37, 38, 0.5)
+          + '<path d="M33 9.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1Z" class="o4"/>');
 
       // Gold jewellery: a beaded necklace with a stone-set pendant.
       case 'gold':
