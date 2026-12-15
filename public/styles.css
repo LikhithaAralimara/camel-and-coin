@@ -334,9 +334,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,41,.16);b
 /* ── board ─────────────────────────────────────────────────────────────── */
 .board{position:relative;z-index:8;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:clamp(6px,1.4vh,16px);min-height:0;padding:0 clamp(8px,2vw,20px)}
-/* The goods piles sit beside the market like real piles on a table: a column
+/* The goods piles sit right of the market like real piles on a table: a column
    per good, the next coin on top and whole, the rest fanned out beneath it. */
-.pilerail{display:flex;align-items:flex-start;gap:clamp(4px,.6vw,8px);flex:0 0 auto}
+.pilerail{display:flex;align-items:flex-start;gap:clamp(4px,.6vw,8px);flex:0 0 auto;order:1}
 .pile{--coin:clamp(26px,2.6vw,34px);--step:calc(var(--coin) * .42);
   display:flex;flex-direction:column;align-items:center;width:var(--coin);transition:.35s}
 .pile.gone{opacity:.45}
