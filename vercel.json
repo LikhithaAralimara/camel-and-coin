@@ -25,6 +25,10 @@
     {
       "source": "/s",
       "destination": "/index.html"
+    },
+    {
+      "source": "/ig",
+      "destination": "/index.html"
     }
   ]
 }

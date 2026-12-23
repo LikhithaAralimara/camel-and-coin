@@ -1,0 +1,16 @@
+{
+  "name": "Camel & Coin",
+  "short_name": "Camel & Coin",
+  "description": "A two-player bazaar trading card game. Play a bot or a friend, free in the browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b0e24",
+  "theme_color": "#1b0e24",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

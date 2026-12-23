@@ -30,8 +30,9 @@ Custom events need Vercel Pro, so the traffic source is in the path:
 | `/` | direct / search / preview card | — |
 | `/i?room=CODE` | someone opened an invite | `paintInvite()` |
 | `/s` | someone opened a shared result | Share result button |
+| `/ig` | a visit from the Instagram bio link | the Instagram profile |
 
-`vercel.json` rewrites `/i` and `/s` to the page. Links use these paths only when
+`vercel.json` rewrites `/i`, `/s` and `/ig` to the page. Links use these paths only when
 `window.SHARE_PATHS` is true: on Vercel builds and the app build. GitHub Pages has no
 rewrites, so it keeps plain `?room=` links.
 

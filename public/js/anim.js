@@ -9,7 +9,8 @@
   const sandCtx = sandCanvas.getContext('2d');
 
   const reduce = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const T = (ms) => (reduce ? Math.min(ms, 90) : ms);
+  // ANIM_SCALE stretches or shrinks every animation (Director mode records with it).
+  const T = (ms) => (reduce ? Math.min(ms, 90) : ms * (w.ANIM_SCALE || 1));
   const sleep = (ms) => new Promise((r) => setTimeout(r, T(ms)));
   const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -30,24 +31,32 @@
   addEventListener('resize', sizeCanvases);
 
   /* -------------------------------------------------- ambient sand drift */
+  const SAND_BANDS = [0.1, 0.18, 0.26, 0.34];
   let sand = [];
   function seedSand() {
     const n = reduce ? 0 : Math.round(innerWidth * innerHeight / 14000);
     sand = Array.from({ length: n }, () => ({
       x: Math.random() * innerWidth, y: Math.random() * innerHeight,
-      r: rnd(0.4, 1.9), s: rnd(6, 34), o: rnd(0.06, 0.34), ph: Math.random() * 6.3,
+      r: rnd(0.4, 1.9), s: rnd(6, 34), band: SAND_BANDS[(Math.random() * SAND_BANDS.length) | 0],
+      ph: Math.random() * 6.3,
     }));
   }
+  // One path per opacity band instead of one fill per grain: the drift looks
+  // the same and costs a fraction of the main thread.
   function drawSand(dt, t) {
     sandCtx.clearRect(0, 0, innerWidth, innerHeight);
-    for (const p of sand) {
-      p.x += p.s * dt;
-      p.y += Math.sin(t / 900 + p.ph) * 7 * dt;
-      if (p.x > innerWidth + 4) { p.x = -4; p.y = Math.random() * innerHeight; }
-      sandCtx.globalAlpha = p.o;
-      sandCtx.fillStyle = '#ffd89a';
+    sandCtx.fillStyle = '#ffd89a';
+    for (const band of SAND_BANDS) {
+      sandCtx.globalAlpha = band;
       sandCtx.beginPath();
-      sandCtx.arc(p.x, p.y, p.r, 0, 6.2832);
+      for (const p of sand) {
+        if (p.band !== band) continue;
+        p.x += p.s * dt;
+        p.y += Math.sin(t / 900 + p.ph) * 7 * dt;
+        if (p.x > innerWidth + 4) { p.x = -4; p.y = Math.random() * innerHeight; }
+        sandCtx.moveTo(p.x + p.r, p.y);
+        sandCtx.arc(p.x, p.y, p.r, 0, 6.2832);
+      }
       sandCtx.fill();
     }
     sandCtx.globalAlpha = 1;
@@ -59,7 +68,10 @@
 
   function spawn(p) { if (!reduce) parts.push(p); }
 
+  let fxDirty = false;
   function drawParts(dt) {
+    if (!parts.length && !fxDirty) return;          // nothing on the layer, nothing to clear
+    fxDirty = parts.length > 0;
     fxCtx.clearRect(0, 0, innerWidth, innerHeight);
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i];
@@ -147,11 +159,15 @@
     fxCtx.restore();
   }
 
-  let last = performance.now();
+  // Bursts run every frame; the ambient sand only needs about 30.
+  let last = performance.now(), sandLast = last;
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    drawSand(dt, now);
+    if (now - sandLast >= 32) {
+      drawSand(Math.min(0.08, (now - sandLast) / 1000), now);
+      sandLast = now;
+    }
     drawParts(dt);
     requestAnimationFrame(loop);
   }

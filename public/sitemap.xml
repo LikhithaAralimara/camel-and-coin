@@ -4,4 +4,8 @@
     <loc>https://camel-and-coin.vercel.app/</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://camel-and-coin.vercel.app/privacy.html</loc>
+    <changefreq>yearly</changefreq>
+  </url>
 </urlset>

@@ -144,6 +144,10 @@
       return false;
     }
     if (Net.onlineMode === 'p2p') {
+      if (navigator.onLine === false) {
+        FX.toast('You are offline — playing a friend needs the internet. Bot games still work.', 'bad');
+        return false;
+      }
       state.code = null;             // never carry a room across a transport switch
       FX.toast(joinCode ? `Looking for room ${joinCode}…` : 'Opening a room…', '');
       try {
@@ -779,6 +783,21 @@
       e.returnValue = '';
     }
   });
+
+  // A bug should never leave the table silently frozen: say so, once in a while.
+  let lastCrash = 0;
+  const crashed = (e) => {
+    console.error('[camel&coin]', e);
+    if (Date.now() - lastCrash < 15000) return;
+    lastCrash = Date.now();
+    FX.toast('Something went wrong — if the table stops responding, reload the page.', 'bad');
+  };
+  // Only the game's own scripts: a third-party script failing to load (the
+  // analytics one, before Analytics is enabled) must not alarm players.
+  w.addEventListener('error', (e) => {
+    if (e.filename && /\/js\//.test(e.filename) && !/\/js\/vendor\//.test(e.filename)) crashed(e.error || e.message);
+  });
+  w.addEventListener('unhandledrejection', (e) => crashed(e.reason));
 
   refresh();
 })(window);
