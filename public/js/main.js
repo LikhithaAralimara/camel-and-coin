@@ -254,8 +254,9 @@
 
   function paintInvite() {
     if (!state.code) return;
-    $('#inviteLink').value = Portal.inviteLink(state.code)
-      || `${siteRoot()}${sharePath('i')}?room=${state.code}`;
+    // Bot games have no room to share, so never ask a portal for their link.
+    const portalLink = Net.kind === 'local' ? null : Portal.inviteLink(state.code);
+    $('#inviteLink').value = portalLink || `${siteRoot()}${sharePath('i')}?room=${state.code}`;
     $('#netNote').textContent = netNote();
   }
 
