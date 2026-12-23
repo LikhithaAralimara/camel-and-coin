@@ -1,51 +1,110 @@
-# CrazyGames build
+# CrazyGames release
 
 **Why:** CrazyGames is the one channel that brings players *and* pays (ad revenue
 share) at ₹0 cost, and unlike Poki it doesn't demand web exclusivity, so the
-website, GitHub Pages mirror and app all stay.
+website, GitHub Pages mirror and app all stay. Stay **non-exclusive**.
 
 ## Build
 
 ```bash
-npm run build:crazygames     # -> dist/crazygames.zip (index.html at the root)
-npm run build                # afterwards, to put public/js/config.js back for the website
+npm run build:crazygames      # -> dist/crazygames.zip (upload this) + dist/crazygames/ (same files, servable)
 ```
 
-`scripts/build-portal.js` sets `PORTAL=crazygames`, `ROOM_SERVER_URL=p2p`,
-`SHARE_PATHS=0`, and leaves `robots.txt`, `sitemap.xml` and `og.jpg` out of the zip.
+`scripts/build-portal.js` copies `public/` to `dist/crazygames/` (minus robots.txt,
+sitemap.xml, og.jpg), writes that copy's own `js/config.js` (`PORTAL=crazygames`,
+`ROOM_SERVER_URL=p2p`, `SHARE_PATHS=0`) and zips it. `public/` (the website) is
+never touched. Size ≈ 384 KB, 27 files (limits: 250 MB / 1500 files; initial
+download ≤ 50 MB, mobile homepage ≤ 20 MB).
+
+Test the exact upload locally: `cd dist/crazygames && python3 -m http.server 4190`.
+
+## Listing assets — `dist/crazygames-listing/`
+Made by `~/Desktop/CamelCoin_Instagram/tools/cg-assets.js`.
+
+| File | Requirement |
+|---|---|
+| `cover-landscape-1920x1080.png` | landscape 16:9 cover, title only |
+| `cover-portrait-800x1200.png` | portrait 2:3 cover, title only |
+| `cover-square-800x800.png` | square 1:1 cover, title only |
+| `preview-landscape-1920x1080.mp4` | 18 s, silent, real gameplay, no cuts |
+| `preview-portrait-1080x1620.mp4` | 18 s, silent, portrait 2:3 |
+
+## Listing text (paste into the developer portal)
+
+**Title:** Camel & Coin
+
+**Short description:**
+Trade rubies, silk sarees and tea in a Rajasthani bazaar — a two-player card game
+of timing and nerve. Play a bot or a friend.
+
+**Description:**
+Two merchants, one bazaar, and the Maharaja's favour on the line. Each turn you do
+one thing: take a card from the market, grab every camel, swap cards, or sell. Sell
+early for the best coins, or hold out for a big sale and a bonus — but your rival
+is watching the same market. Win two rounds out of three to take the match.
+
+- Play the bot at three levels: Novice, Merchant, Maharaja
+- Or invite a friend to a private room with a link
+- Original art: rubies, gold jewellery, silver utensils, silk sarees, tea, embroidered shoes and camels
+- Quick rounds; full rules in the game's "How to play"
+
+**Controls:**
+Mouse or touch. Click market cards and hand cards to build a move, then press
+Take card, Take all camels, Exchange or Sell. Click your herd to add camels to an
+exchange. Keyboard: C takes the camels, Enter confirms, Esc closes a panel.
+
+**Tags:** card, strategy, 2 player, trading, board game, multiplayer, casual, india
+
+**Multiplayer:** online with friends (private rooms), lobby size **2** (extra
+joiners watch as spectators).
 
 ## How the game behaves there (`public/js/ads.js` → `window.Portal`)
-
 - Loads `crazygames-sdk-v3.js` and calls `SDK.init()`. Everything stays a no-op
   unless `SDK.environment === 'crazygames'` (on localhost it reports `local`).
-- `gameplayStart()` when the table shows, `gameplayStop()` on any other screen and
-  at match end (`show()` in `public/js/main.js`).
-- **One ad break:** a `midgame` ad after a *bot* match, when the player presses
-  Rematch, Back to menu or Challenge a friend. Sound is muted while it plays.
-  Never in a peer-to-peer room: an ad in the host's tab would stall the guest.
+- `loadingStop()` once ready; `gameplayStart()` when the table shows,
+  `gameplayStop()` on any other screen and at match end.
+- **One ad break:** a `midgame` ad on the match-end screen of a *bot* game, 1.8 s
+  after the result lands. The screen's buttons are blocked until it's over; sound
+  is muted on `adStarted` and restored after. It is never tied to a navigation
+  button and never runs in a room (it would stall the guest). Any `adError`
+  (including `adCooldown`, and `adsDisabled` during Basic Launch) just continues.
+- Settings: `muteAudio` overrides the in-game sound toggle; `disableChat` hides
+  room chat. Both follow `addSettingsChangeListener`.
 - Invites use `SDK.game.inviteLink({ roomId })`; an opened invite is read with
-  `SDK.game.getInviteParam('roomId')` and joins the room.
-- *Share result* is hidden (portals don't allow links out to our domain).
-- The colour toggle is hidden and the natural colours are used. The game's own
-  goods (rubies, jewellery, silver utensils, silk sarees, tea, shoes) keep it
-  "distinguishable from existing games", which CrazyGames requires to pay.
-- Room chat: abuse is masked (`public/js/chatfilter.js`) and players can hide chat.
+  `getInviteParam('roomId')` and joins the room.
+- No outbound links: *Share result* is hidden; the colour toggle is hidden and the
+  natural colours are used. Chat has a profanity filter and a hide switch.
+- `user-select: none` on the page (text inputs excepted).
+
+Verified locally against a mock SDK reporting `environment: 'crazygames'`:
+init → loadingStop → settings listener → gameplayStart/Stop → midgame ad at match
+end with buttons blocked and sound muted → settings mute/chat → SDK invite links.
+No page errors.
+
+## Frame sizes
+Checked at 800×450, 907×510, 1077×606 and 1366×768: nothing overflows. Short frames
+(≤ 560 px tall, landscape) use a compact layout: cards sized to the height, coin
+piles and bonus coins beside the market. Text is ≥ 11 px except the small labels
+printed on the cards (CAMEL, RUBY, …), which can't grow on a 56 px card; the card
+art carries that information.
 
 ## Submission checklist (owner)
+1. Developer account at developer.crazygames.com (choose non-exclusive).
+2. "Submit a game" → upload `dist/crazygames.zip`. Use the **preview tool** and the
+   **QA tool** before submitting:
+   - bot game → finish a match → (ads are off in Basic Launch: confirm nothing breaks);
+   - host a room, open the invite in a second browser → the guest joins;
+   - mute in the CrazyGames UI → the game is silent.
+3. Covers, preview videos, text and tags from above.
+4. **Ask CrazyGames support** whether connecting to PeerJS's public signalling
+   server (`0.peerjs.com`) is allowed for multiplayer. If not, ship bot-only first.
+5. Basic Launch runs 7–21 days (≥ 500 plays). Their benchmarks: 10+ min play time,
+   10–15 % day-1 retention, 80 %+ conversion. Full Launch (ads on, revenue) is their call.
 
-1. Developer account at developer.crazygames.com.
-2. Upload `dist/crazygames.zip`; test in their **QA tool / preview**:
-   - bot game → finish a match → ad plays once, sound returns afterwards;
-   - host a room in one window, open the SDK invite link in another → the guest
-     joins (peer-to-peer must work inside their iframe; if it doesn't, list as
-     bot-only by building without rooms and say so in the description);
-   - no requests to our own domain.
-3. Title "Camel & Coin"; description and tags must not use "Jaipur".
-4. Starts as *Basic Launch* (ads off). Full Launch (ads on, revenue share) is
-   CrazyGames' decision based on player metrics.
-
-## Legal note
-
-The rules are an implementation of a published game; rules aren't copyrightable,
-but the developer terms include an IP warranty and indemnity. Keep the name, the
-goods and the art our own, and keep the README disclaimer.
+## Risks
+- **Originality:** QA rejects clones. The game has its own name, goods, art and
+  palette; the rules follow a published game (rules aren't copyrightable). Keep
+  "Jaipur" out of everything, and keep the README disclaimer. The developer terms
+  include an IP warranty and indemnity.
+- **Multiplayer signalling** (step 4).
+- **Card label size** (above).

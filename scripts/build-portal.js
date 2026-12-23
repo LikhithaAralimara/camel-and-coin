@@ -20,18 +20,24 @@ const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const PORTAL = process.argv[2] || 'crazygames';
 const DIST = path.join(ROOT, 'dist');
+const STAGE = path.join(DIST, PORTAL);           // the exact files uploaded, servable for testing
 const ZIP = path.join(DIST, `${PORTAL}.zip`);
 
+// Website-only files have no place in a portal upload.
+const SKIP = new Set(['robots.txt', 'sitemap.xml', 'og.jpg', '.DS_Store']);
+
+fs.rmSync(STAGE, { recursive: true, force: true });
+fs.cpSync(path.join(ROOT, 'public'), STAGE, { recursive: true, filter: (src) => !SKIP.has(path.basename(src)) });
+
+// The portal copy gets its own config.js; public/ (the website) is never touched.
 execFileSync(process.execPath, [path.join(__dirname, 'build.js')], {
   stdio: 'inherit',
-  env: { ...process.env, PORTAL, ROOM_SERVER_URL: 'p2p', SHARE_PATHS: '0', INVITE_BASE_URL: '' },
+  env: { ...process.env, PORTAL, ROOM_SERVER_URL: 'p2p', SHARE_PATHS: '0', INVITE_BASE_URL: '', BUILD_JS_DIR: path.join(STAGE, 'js') },
 });
 
-fs.mkdirSync(DIST, { recursive: true });
 fs.rmSync(ZIP, { force: true });
-// Website-only files have no place in a portal upload.
-execFileSync('zip', ['-qr', ZIP, '.', '-x', 'robots.txt', 'sitemap.xml', 'og.jpg', '*.DS_Store'],
-  { cwd: path.join(ROOT, 'public'), stdio: 'inherit' });
+execFileSync('zip', ['-qr', ZIP, '.'], { cwd: STAGE, stdio: 'inherit' });
 
-console.log(`  ${path.relative(ROOT, ZIP)}  ${(fs.statSync(ZIP).size / 1024).toFixed(0)} kB  (portal: ${PORTAL})`);
-console.log('  public/js/config.js now targets the portal; run `npm run build` before serving the website locally.');
+const files = execFileSync('find', [STAGE, '-type', 'f']).toString().trim().split('\n').length;
+console.log(`  ${path.relative(ROOT, ZIP)}  ${(fs.statSync(ZIP).size / 1024).toFixed(0)} kB, ${files} files  (portal: ${PORTAL})`);
+console.log(`  staged at ${path.relative(ROOT, STAGE)}/ — serve it to test the exact upload`);

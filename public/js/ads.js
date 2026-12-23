@@ -18,6 +18,14 @@
 
   let sdk = null;          // CrazyGames.SDK once it is up and on the portal
   let playing = false;
+  // The portal's own player settings; they take priority over the game's.
+  const settings = { muteAudio: false, disableChat: false };
+  const watchers = [];
+  function applySettings(s) {
+    settings.muteAudio = !!(s && s.muteAudio);
+    settings.disableChat = !!(s && s.disableChat);
+    watchers.forEach((fn) => { try { fn(settings); } catch (e) { console.error(e); } });
+  }
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -33,6 +41,9 @@
     get name() { return w.PORTAL || null; },
     // Running inside the portal with a live SDK.
     get active() { return !!sdk; },
+    settings,
+    // Called now and whenever the portal's settings change.
+    onSettings(fn) { watchers.push(fn); fn(settings); },
 
     async init() {
       if (Portal.name !== 'crazygames') return;
@@ -45,6 +56,10 @@
         if (S.environment !== 'crazygames') return;
         sdk = S;
         try { sdk.game.loadingStop(); } catch (e) { /* older SDK */ }
+        try {
+          applySettings(sdk.game.settings);
+          sdk.game.addSettingsChangeListener(applySettings);
+        } catch (e) { /* settings unavailable */ }
       } catch (e) {
         console.warn('[portal] SDK unavailable:', e && e.message);
       }

@@ -40,7 +40,8 @@ const SAME_ORIGIN = 'same-origin';
 const P2P = 'p2p';
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'public', 'js');
+// BUILD_JS_DIR lets a portal build write its own copy instead of public/js.
+const OUT = process.env.BUILD_JS_DIR ? path.resolve(process.env.BUILD_JS_DIR) : path.join(ROOT, 'public', 'js');
 const MODULES = ['rules', 'engine', 'bot', 'rooms', 'session'];   // dependency order
 
 function bundle() {

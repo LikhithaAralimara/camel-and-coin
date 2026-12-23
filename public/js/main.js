@@ -595,11 +595,20 @@
       : `${esc(view.players[ev.winner].name)} wins ${ev.seals[ev.winner]}–${ev.seals[1 - ev.winner]} and takes two seals of excellence.`;
     $('.trophy').textContent = ev.draw ? '⚖️' : won ? '🏆' : '🥀';
     if (won) { FX.confetti(240); FX.fireworks(7); FX.SFX.win(); } else FX.SFX.lose();
+    if (vsBot) adBreak();
   };
 
-  // The one ad break: after a bot match, on the way to the next thing. Never in
-  // a room, where an ad in the host's tab would stall the guest's game.
-  const adBreak = () => (Net.kind === 'local' ? Portal.matchEndAd() : Promise.resolve());
+  // The one ad break: the match-end screen of a bot game, once the result has
+  // landed — a natural pause, not a navigation button (portal rules). Never in
+  // a room, where an ad in the host's tab would stall the guest's game. The
+  // screen's buttons stay blocked until the ad is over.
+  async function adBreak() {
+    if (!Portal.active) return;
+    const btns = $$('#matchOverlay button');
+    btns.forEach((b) => { b.disabled = true; });
+    await FX.sleep(1800);
+    try { await Portal.matchEndAd(); } finally { btns.forEach((b) => { b.disabled = false; }); }
+  }
 
   function shareText(m) {
     const bot = `the ${BOT_NAMES[state.difficulty] || 'Merchant'} bot`;
@@ -625,24 +634,21 @@
     catch (e) { FX.toast('Could not copy the result.', 'bad'); }
   });
 
-  $('#btnChallenge').addEventListener('click', async () => {
+  $('#btnChallenge').addEventListener('click', () => {
     closeAllOverlays();
     socket.emit('room:leave');
     state.code = null;
     show('menu');
-    await adBreak();
     $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'host'));
     $$('.tabpane').forEach((p) => p.classList.toggle('show', p.dataset.pane === 'host'));
     $('#hostRoom').click();
   });
 
-  $('#btnRematch').addEventListener('click', async () => {
+  $('#btnRematch').addEventListener('click', () => {
     overlay('matchOverlay', false);
-    await adBreak();
     socket.emit('game:rematch', {}, (r) => { if (!r || !r.ok) FX.toast((r && r.error) || 'Could not restart.', 'bad'); });
   });
   $('#btnQuit').addEventListener('click', () => {
-    adBreak();
     closeAllOverlays();
     socket.emit('room:leave');
     state.code = null;
@@ -682,16 +688,24 @@
     }
   });
 
+  // The player's own sound toggle; a portal's mute setting overrides it.
   let muted = false;
   try { muted = LS.getItem('jaipur.muted') === '1'; } catch (e) { /* ignore */ }
-  FX.setMuted(muted);
+  const applySound = () => FX.setMuted(muted || Portal.settings.muteAudio);
+  applySound();
   $('#hudSound').classList.toggle('off', muted);
   $('#hudSound').addEventListener('click', () => {
     muted = !muted;
-    FX.setMuted(muted);
+    applySound();
     try { LS.setItem('jaipur.muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
     $('#hudSound').classList.toggle('off', muted);
     if (!muted) FX.SFX.turn();
+  });
+
+  // A portal's settings: its mute overrides ours, and it can switch chat off.
+  Portal.onSettings((st) => {
+    $('.chatbox').hidden = st.disableChat;
+    applySound();
   });
 
   /* ------------------------------------------------------------- rules text */
