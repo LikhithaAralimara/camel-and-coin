@@ -104,6 +104,36 @@
       if (!sdk) return null;
       try { return sdk.game.getInviteParam('roomId') || null; } catch (e) { return null; }
     },
+
+    // Launched from the portal's multiplayer page: go straight into a new room.
+    get instantMultiplayer() {
+      if (!sdk) return false;
+      try { return !!sdk.game.isInstantMultiplayer; } catch (e) { return false; }
+    },
+
+    // Room data, so the portal's own Join/Invite works. A room is joinable
+    // while it waits for its second player; the invite button follows suit.
+    roomOpen(code) {
+      if (!sdk) return;
+      try { sdk.game.updateRoom({ roomId: code, isJoinable: true, inviteParams: { roomId: code } }); } catch (e) { /* older SDK */ }
+      try { sdk.game.showInviteButton({ roomId: code }); } catch (e) { /* removed in newer SDKs */ }
+    },
+    roomFull(code) {
+      if (!sdk) return;
+      try { sdk.game.updateRoom({ roomId: code, isJoinable: false }); } catch (e) { /* older SDK */ }
+      try { sdk.game.hideInviteButton(); } catch (e) { /* removed */ }
+    },
+    roomLeft() {
+      if (!sdk) return;
+      try { sdk.game.leftRoom(); } catch (e) { /* older SDK */ }
+      try { sdk.game.hideInviteButton(); } catch (e) { /* removed */ }
+    },
+
+    // An invite accepted while the game is already open.
+    onJoinRoom(fn) {
+      if (!sdk) return;
+      try { sdk.game.addJoinRoomListener((params) => { if (params && params.roomId) fn(String(params.roomId)); }); } catch (e) { /* older SDK */ }
+    },
   };
 
   w.Portal = Portal;

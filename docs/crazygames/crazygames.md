@@ -55,8 +55,9 @@ exchange. Keyboard: C takes the camels, Enter confirms, Esc closes a panel.
 
 **Tags:** card, strategy, 2 player, trading, board game, multiplayer, casual, india
 
-**Multiplayer:** online with friends (private rooms), lobby size **2** (extra
-joiners watch as spectators).
+**Multiplayer:** online with friends (private rooms), lobby size min **2**, max **2**
+(extra joiners watch as spectators). Form options ticked: mobile (both orientations),
+online multiplayer, SDK audio muting. Not ticked: private lobbies. Progress save: no.
 
 ## How the game behaves there (`public/js/ads.js` → `window.Portal`)
 - Loads `crazygames-sdk-v3.js` and calls `SDK.init()`. Everything stays a no-op
@@ -70,8 +71,19 @@ joiners watch as spectators).
   (including `adCooldown`, and `adsDisabled` during Basic Launch) just continues.
 - Settings: `muteAudio` overrides the in-game sound toggle; `disableChat` hides
   room chat. Both follow `addSettingsChangeListener`.
-- Invites use `SDK.game.inviteLink({ roomId })`; an opened invite is read with
-  `getInviteParam('roomId')` and joins the room.
+- Multiplayer (required by the submission form: "invite link & button" and
+  `isInstantMultiplayer`):
+  - Room data: in an online lobby waiting for a player, `updateRoom({ roomId, isJoinable: true,
+    inviteParams: { roomId } })` + `showInviteButton({ roomId })`; once full or started,
+    `updateRoom({ isJoinable: false })` + `hideInviteButton()`; leaving or a closed room calls
+    `leftRoom()`. Bot games never report a room.
+  - `inviteLink({ roomId })` builds the lobby's invite link; `getInviteParam('roomId')` on load
+    joins straight away (no name screen on a portal).
+  - `isInstantMultiplayer` true at launch → the game opens a new room immediately.
+  - `addJoinRoomListener` → an invite accepted while the game is open leaves the current room
+    and joins the new one.
+  - Verified with two browsers on a mock SDK: instant multiplayer hosted a room, the guest
+    joined via the listener over peer-to-peer, and the host's room flipped to not joinable.
 - No outbound links: *Share result* is hidden; the colour toggle is hidden and the
   natural colours are used. Chat has a profanity filter and a hide switch.
 - `user-select: none` on the page (text inputs excepted).

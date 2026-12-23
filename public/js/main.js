@@ -52,6 +52,11 @@
     state.code = lobby.code;
     renderLobby(lobby);
     if (!lobby.started) show('lobby');
+    // Tell the portal whether this room can still be joined (never for bot games).
+    if (Net.kind !== 'local') {
+      if (!lobby.started && lobby.seats.some((x) => !x)) Portal.roomOpen(lobby.code);
+      else Portal.roomFull(lobby.code);
+    }
   });
 
   socket.on('game:update', (payload) => {
@@ -104,7 +109,7 @@
     overlay('waitOverlay', false);
   });
 
-  socket.on('room:closed', () => { FX.toast('The room was closed.', 'bad'); show('menu'); state.code = null; });
+  socket.on('room:closed', () => { Portal.roomLeft(); FX.toast('The room was closed.', 'bad'); show('menu'); state.code = null; });
 
   socket.on('chat', (line) => addChat(line));
 
@@ -292,6 +297,7 @@
     });
   });
   $('#lobbyLeave').addEventListener('click', () => {
+    Portal.roomLeft();
     socket.emit('room:leave');
     state.code = null;
     show('menu');
@@ -649,6 +655,7 @@
     socket.emit('game:rematch', {}, (r) => { if (!r || !r.ok) FX.toast((r && r.error) || 'Could not restart.', 'bad'); });
   });
   $('#btnQuit').addEventListener('click', () => {
+    if (Net.kind !== 'local') Portal.roomLeft();
     closeAllOverlays();
     socket.emit('room:leave');
     state.code = null;
@@ -662,6 +669,7 @@
     });
   });
   $('#waitQuit').addEventListener('click', () => {
+    Portal.roomLeft();
     closeAllOverlays();
     socket.emit('room:leave');
     state.code = null;
@@ -783,11 +791,26 @@
       $('#codeInput').value = invited;
       $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'join'));
       $$('.tabpane').forEach((p) => p.classList.toggle('show', p.dataset.pane === 'join'));
-      if (savedName()) setTimeout(doJoin, 350);
+      // On a portal an invite joins straight away (no onboarding on the join path).
+      if (savedName() || Portal.active) setTimeout(doJoin, 350);
       else FX.toast(`You were invited to room ${invited} — enter a name and join.`, 'good');
     } else if (invited) {
       FX.toast(`Room ${invited} can't be opened in this browser.`, 'bad');
+    } else if (Portal.instantMultiplayer && Net.canPlayOnline) {
+      // Launched from the portal's multiplayer page: open a room right away so
+      // friends can join.
+      $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'host'));
+      $$('.tabpane').forEach((p) => p.classList.toggle('show', p.dataset.pane === 'host'));
+      setTimeout(() => $('#hostRoom').click(), 350);
     }
+    // An invite accepted while the game is already open.
+    Portal.onJoinRoom((code) => {
+      closeAllOverlays();
+      if (state.code) { socket.emit('room:leave'); state.code = null; }
+      $('#codeInput').value = code.toUpperCase().slice(0, 4);
+      show('menu');
+      doJoin();
+    });
   });
 
   // A hosted room exists only in this tab, so closing it ends the guest's game.
