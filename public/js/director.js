@@ -21,7 +21,10 @@
   document.documentElement.classList.add('director');
 
   const Core = w.GameCore;
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let timeScale = 1;
+  const realSetTimeout = w.setTimeout.bind(w);
+  w.setTimeout = (fn, ms, ...args) => realSetTimeout(fn, ms >= 300 ? ms * timeScale : ms, ...args);
+  const sleep = (ms) => new Promise((r) => realSetTimeout(r, ms));
 
   function mulberry32(a) {
     return function () {
@@ -98,6 +101,10 @@
 
     speed(k) { w.ANIM_SCALE = k; },
 
+    // Scale every pause of 300 ms or more (bot thinking, round breaks) — for
+    // searching games quickly. Timing never touches the seeded generator.
+    fast(k = 1) { timeScale = k; },
+
     async start({ seed = 1, difficulty = 'normal', name = 'You', botName = null } = {}) {
       rng = mulberry32(seed >>> 0);
       log.length = 0;
@@ -125,29 +132,30 @@
       return Core.bot.chooseAction(state(), 0, level);
     },
 
-    // Play an action by tapping the real cards and buttons.
-    async click(action, pause = 420) {
+    // Play an action by tapping the real cards and buttons. With confirm:false
+    // it only selects (for a screenshot of the move about to happen).
+    async click(action, pause = 420, { confirm = true } = {}) {
       if (!(await myTurn())) return false;
       const st = state();
       if (action.type === 'camels') {
         // Like a player: tap a camel in the market, then confirm.
         await tap(document.querySelector('#market .card.iscamel'), pause);
-        await tap(document.getElementById('btnCamels'), pause);
+        if (confirm) await tap(document.getElementById('btnCamels'), pause);
       } else if (action.type === 'take') {
         await tap(marketCard(action.slot), pause);
-        await tap(document.getElementById('btnTake'), pause);
+        if (confirm) await tap(document.getElementById('btnTake'), pause);
       } else if (action.type === 'sell') {
         const cards = st.players[0].hand.filter((c) => c.good === action.good);
         const n = action.count === undefined ? cards.length : action.count;
         for (const c of cards.slice(0, n)) await tap(handCard(c.id), pause * 0.6);
-        await tap(document.getElementById('btnSell'), pause);
+        if (confirm) await tap(document.getElementById('btnSell'), pause);
       } else if (action.type === 'exchange') {
         for (const s of action.takeSlots) await tap(marketCard(s), pause * 0.6);
         for (const id of action.give) await tap(handCard(id), pause * 0.6);
         for (let i = 0; i < (action.camels | 0); i++) await tap(document.getElementById('herdBtn'), pause * 0.6);
-        await tap(document.getElementById('btnExchange'), pause);
+        if (confirm) await tap(document.getElementById('btnExchange'), pause);
       }
-      await idle();
+      if (confirm) await idle();
       return true;
     },
 

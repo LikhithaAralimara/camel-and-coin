@@ -12,6 +12,8 @@ await Director.start({ seed: 42, difficulty: 'hard', name: 'Meera', botName: 'De
 await Director.auto(3)                                // you play 3 turns as a strong player
 await Director.until((ev) => ev.t === 'sell' && ev.seat === 0 && ev.cards.length >= 4, 40)
 await Director.click({ type: 'take', slot: 2 })       // taps the real card, then the button
+Director.click(action, 400, { confirm: false })       // select only, for a screenshot
+Director.fast(0.02)                                   // scale pauses >= 300 ms (bot thinking)
 Director.state()                                      // full engine state (recording only)
 Director.log                                          // every animated event, oldest first
 ```
